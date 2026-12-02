@@ -1,0 +1,2859 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="docTitle">ALMOGHANI — الخزنة الشخصية ومنصة الروابط والملفات</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta id="appleMobileTitleMeta" name="apple-mobile-web-app-title" content="ALMOGHANI" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link rel="manifest" href="manifest.json" />
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230B0D12'/><text x='50' y='66' font-size='54' text-anchor='middle' fill='%23D4AF37' font-family='sans-serif' font-weight='bold'>A</text></svg>" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Arabic Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- HLS.js for m3u8 live playback -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <!-- dash.js for MPEG-DASH live playback -->
+  <script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #07080B;
+      --bg-secondary: #11131A;
+      --card-bg: rgba(18, 21, 30, 0.72);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --primary-color: #D4AF37;
+      --primary-glow: rgba(212, 175, 55, 0.25);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --font-family: 'IBM Plex Sans Arabic', sans-serif;
+      --font-scale: 1;
+      --player-radius: 16px;
+      --player-aspect: 16 / 9;
+      --player-max-height: 72vh;
+      --ticker-bg: #161923;
+      --ticker-text: #D4AF37;
+      --ticker-duration: 24s;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: calc(16px * var(--font-scale));
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    #cosmicBgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      display: none;
+    }
+
+    #cosmicBgCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ambient-orb-1 {
+      position: fixed;
+      top: -120px;
+      right: -100px;
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+      filter: blur(60px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-orb-2 {
+      position: fixed;
+      bottom: -140px;
+      left: -120px;
+      width: 460px;
+      height: 460px;
+      background: radial-gradient(circle, rgba(225, 29, 72, 0.14) 0%, transparent 70%);
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-panel {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .glass-card-hover:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px -10px var(--primary-glow), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color), color-mix(in srgb, var(--primary-color) 75%, #000));
+      color: #07080B;
+      font-weight: 700;
+      box-shadow: 0 6px 20px -4px var(--primary-glow);
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .accent-text {
+      color: var(--primary-color);
+    }
+
+    .ticker-wrap {
+      background-color: var(--ticker-bg);
+      color: var(--ticker-text);
+      border-bottom: 1px solid var(--card-border);
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      z-index: 45;
+    }
+
+    .ticker-move {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker-rtl var(--ticker-duration) linear infinite;
+    }
+
+    .ticker-wrap:hover .ticker-move {
+      animation-play-state: paused;
+    }
+
+    @keyframes ticker-rtl {
+      0% { transform: translate3d(-100%, 0, 0); }
+      100% { transform: translate3d(100%, 0, 0); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--primary-color);
+    }
+
+    .lux-input {
+      background: rgba(7, 8, 11, 0.65);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      border-radius: 0.75rem;
+      padding: 0.65rem 0.9rem;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .lux-input:focus {
+      border-color: var(--primary-color);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .viewer-media-frame {
+      aspect-ratio: var(--player-aspect);
+      max-height: var(--player-max-height);
+      width: 100%;
+      max-width: 100%;
+      border-radius: var(--player-radius);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
+  <div id="cosmicBgLayer" aria-hidden="true">
+    <canvas id="cosmicBgCanvas"></canvas>
+  </div>
+  <div class="ambient-orb-1"></div>
+  <div class="ambient-orb-2"></div>
+
+  <!-- Top Animated Ticker / Marquee -->
+  <div id="topTickerBar" class="ticker-wrap py-2 text-xs sm:text-sm font-medium hidden">
+    <div id="topTickerContent" class="ticker-move"></div>
+  </div>
+
+  <!-- Sticky Glass Header -->
+  <header id="mainSiteHeader" class="sticky top-0 z-40 glass-panel border-x-0 border-t-0 transition-all">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="headerLogoWrapper" class="shrink-0 flex items-center justify-center overflow-hidden border border-white/15 bg-black/50 shadow-lg" style="width: 46px; height: 46px; border-radius: 9999px;">
+          <img id="headerLogoImg" src="" alt="Logo" class="w-full h-full object-cover hidden" />
+          <span id="headerLogoFallback" class="font-extrabold text-lg accent-text">A</span>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerSiteTitle" class="text-base sm:text-xl font-extrabold tracking-tight truncate">ALMOGHANI</h1>
+          <p id="headerSiteSubtitle" class="text-xs truncate" style="color: var(--text-muted);">الخزنة الشخصية ومنصة الروابط والملفات</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="quickAddBtn" onclick="openAdminWithTab('links')" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold glass-panel hover:border-amber-400/50 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4 accent-text"></i>
+          <span>إضافة سريعة</span>
+        </button>
+
+        <button id="adminToggleBtn" onclick="handleAdminButtonClick()" class="btn-primary inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm">
+          <i id="adminBtnIcon" data-lucide="lock" class="w-4 h-4"></i>
+          <span id="adminBtnLabel">لوحة التحكم</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 pt-6 pb-24 space-y-6">
+
+    <!-- Live Broadcast Player / legacy welcome data remains stored for backup -->
+    <section id="heroSection" class="glass-panel rounded-2xl p-3 sm:p-4 relative overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-2 pb-3">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-2 text-xs font-semibold accent-text">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="livePlayerStatus">شاشة البث المباشر</span>
+          </div>
+          <h2 id="heroTitle" class="text-lg sm:text-xl font-extrabold leading-snug truncate">البث المباشر</h2>
+          <p id="heroDesc" class="hidden">بيانات الترحيب القديمة محفوظة ويمكن استعادتها من النسخة الاحتياطية.</p>
+        </div>
+        <button onclick="openAdminWithTab('sections')" class="glass-panel px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 hover:border-white/25">
+          <i data-lucide="settings-2" class="w-4 h-4 accent-text"></i>
+          <span>إعداد البث</span>
+        </button>
+      </div>
+      <div id="livePlayerContainer" class="w-full overflow-hidden rounded-xl bg-black min-h-[220px] flex items-center justify-center"></div>
+    </section>
+
+    <!-- Custom Promotional Banners (Top Position) -->
+    <section id="customBannersTop" class="grid grid-cols-1 md:grid-cols-2 gap-4 empty:hidden"></section>
+
+    <!-- Search, Filter Tabs & View Mode Controls -->
+    <section class="glass-panel rounded-2xl p-4 space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 opacity-60"></i>
+          <input id="searchInput" type="text" oninput="renderVaultItems()" placeholder="ابحث بعنوان الموقع، اسم الملف، أو الوصف..." class="lux-input pr-10 text-sm" />
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <span id="itemsCountBadge" class="text-xs px-3 py-2 rounded-xl bg-white/5 border border-white/10" style="color: var(--text-muted);">
+            0 عنصر
+          </span>
+          <div class="flex items-center bg-black/40 p-1 rounded-xl border border-white/10">
+            <button id="viewGridBtn" onclick="setViewMode('grid')" title="عرض شبكة" class="p-2 rounded-lg transition">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </button>
+            <button id="viewListBtn" onclick="setViewMode('list')" title="عرض قائمة" class="p-2 rounded-lg transition">
+              <i data-lucide="list" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="categoryTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="branchTabsContainer" class="hidden items-center gap-2 overflow-x-auto no-scrollbar pt-1 border-t border-white/10"></div>
+    </section>
+
+    <!-- Vault Items Grid / List -->
+    <section id="vaultItemsContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></section>
+
+    <!-- Empty State -->
+    <div id="emptyVaultState" class="hidden glass-panel rounded-2xl p-10 text-center space-y-3">
+      <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto accent-text">
+        <i data-lucide="folder-open" class="w-7 h-7"></i>
+      </div>
+      <h3 class="text-lg font-bold">لا توجد عناصر مطابقة حالياً</h3>
+      <p class="text-sm max-w-md mx-auto" style="color: var(--text-muted);">جرّب تغيير كلمة البحث أو التصنيف، أو افتح لوحة التحكم لإضافة روابط وملفات وتصاميم جديدة.</p>
+      <button onclick="openAdminWithTab('links')" class="btn-primary px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2 mt-2">
+        <i data-lucide="plus" class="w-4 h-4"></i>
+        <span>إضافة محتوى الآن</span>
+      </button>
+    </div>
+
+    <!-- Custom Promotional Banners (Bottom Position) -->
+    <section id="customBannersBottom" class="grid grid-cols-1 md:grid-cols-2 gap-4 empty:hidden"></section>
+  </main>
+
+  <!-- Inline Media & File Viewer Modal -->
+  <div id="viewerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-3 sm:p-6">
+    <div id="viewerModalCard" class="glass-panel w-full max-w-4xl overflow-hidden flex flex-col max-h-[92vh]" style="border-radius: var(--player-radius);">
+      <div id="viewerControlsBar" class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3 bg-black/40">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i id="viewerIcon" data-lucide="play-circle" class="w-5 h-5 accent-text shrink-0"></i>
+          <h3 id="viewerTitle" class="font-bold text-sm sm:text-base truncate">معاينة وتشغيل</h3>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="viewerMuteToggleBtn" onclick="toggleViewerMute()" title="كتم / تشغيل الصوت" class="hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition">
+            <i id="viewerMuteIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+          <a id="viewerExternalBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 items-center gap-1.5">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>فتح خارجي</span>
+          </a>
+          <a id="viewerDownloadBtn" href="#" download class="hidden btn-primary px-3 py-1.5 rounded-lg text-xs items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>تحميل</span>
+          </a>
+          <button onclick="closeViewerModal()" class="p-2 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/30 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="viewerBody" class="p-4 overflow-y-auto flex-1 flex items-center justify-center bg-black/50 min-h-[260px]"></div>
+    </div>
+  </div>
+
+  <!-- Passcode Login Modal -->
+  <div id="passcodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-sm p-6 space-y-5 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto accent-text">
+        <i data-lucide="shield-check" class="w-7 h-7"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-xl font-extrabold">الدخول إلى لوحة التحكم</h3>
+        <p class="text-xs" style="color: var(--text-muted);">أدخل كلمة المرور الخاصة بالإدارة للمتابعة (الافتراضي: 1234)</p>
+      </div>
+
+      <form onsubmit="verifyPasscode(event)" class="space-y-3">
+        <input id="passcodeInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••" class="lux-input text-center text-lg tracking-[0.35em] font-bold" required />
+        <p id="passcodeError" class="text-xs text-rose-400 hidden">كلمة المرور غير صحيحة، حاول مرة أخرى.</p>
+        <div class="flex gap-2 pt-1">
+          <button type="submit" class="btn-primary flex-1 py-2.5 rounded-xl text-sm">دخول اللوحة</button>
+          <button type="button" onclick="closePasscodeModal()" class="glass-panel px-4 py-2.5 rounded-xl text-sm">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Full Master Admin Control Panel Modal -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-5">
+    <div class="glass-panel rounded-2xl w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between gap-3 bg-black/40">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center">
+            <i data-lucide="sliders" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-base sm:text-lg">لوحة التحكم الشاملة</h2>
+            <p class="text-[11px]" style="color: var(--text-muted);">التحكم الكامل بالروابط، الملفات، التصاميم، الألوان، والهوية</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="lockAdminPanel()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 inline-flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+            <span>قفل اللوحة</span>
+          </button>
+          <button onclick="saveAndCloseAdminPanel()" class="btn-primary px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i>
+            <span>حفظ والخروج</span>
+          </button>
+          <button onclick="closeAdminModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="px-4 py-2.5 border-b border-white/10 bg-black/25 flex items-center gap-2 overflow-x-auto no-scrollbar shrink-0">
+        <button data-admin-tab="links" onclick="switchAdminTab('links')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="link" class="w-3.5 h-3.5"></i>
+          <span>إدارة الروابط</span>
+        </button>
+        <button data-admin-tab="files" onclick="switchAdminTab('files')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="folder-up" class="w-3.5 h-3.5"></i>
+          <span>الملفات والتصاميم</span>
+        </button>
+        <button data-admin-tab="sections" onclick="switchAdminTab('sections')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>الأقسام والبنرات والشريط</span>
+        </button>
+        <button data-admin-tab="theme" onclick="switchAdminTab('theme')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          <span>التصميم والألوان والهوية</span>
+        </button>
+        <button data-admin-tab="security" onclick="switchAdminTab('security')" class="admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          <span>الأمان والنسخ الاحتياطي</span>
+        </button>
+      </div>
+
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+        <!-- TAB 1: LINKS -->
+        <div id="tab-links" class="admin-tab-panel space-y-6">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 id="linkFormHeading" class="font-bold text-base accent-text flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>إضافة رابط جديد (يفتح بالضغط على العنوان أو تشغيل هنا)</span>
+            </h3>
+            <form onsubmit="saveLinkItem(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <input type="hidden" id="editLinkId" />
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">عنوان الموقع أو الرابط (الاسم الظاهر للضغط) *</label>
+                <input id="linkTitleInput" type="text" placeholder="مثال: ALMOGHANI NET" class="lux-input text-sm" required />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">الرابط الفعلي (URL) *</label>
+                <input id="linkUrlInput" type="text" placeholder="https://almoghani.net" class="lux-input text-sm" dir="ltr" required />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">التصنيف / القسم</label>
+                <select id="linkCategorySelect" onchange="updateBranchSelects()" class="lux-input text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">الفرع داخل القسم (اختياري)</label>
+                <select id="linkBranchSelect" class="lux-input text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">أيقونة مصغرة (Emoji أو رمز)</label>
+                <input id="linkIconInput" type="text" value="🌐" placeholder="🌐 أو 🎬 أو 🚀" class="lux-input text-sm" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">وصف مختصر (اختياري)</label>
+                <input id="linkDescInput" type="text" placeholder="وصف سريع يظهر أسفل العنوان..." class="lux-input text-sm" />
+              </div>
+              <div class="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div>
+                  <label class="block text-xs mb-1" style="color: var(--text-muted);">طريقة الفتح</label>
+                  <select id="linkOpenModeSelect" class="lux-input text-sm">
+                    <option value="player">مشغل منبثق داخل الصفحة (تشغيل هنا)</option>
+                    <option value="external">تبويب خارجي جديد</option>
+                  </select>
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs cursor-pointer self-end pb-2">
+                  <input id="linkVisibleCheckbox" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
+                  <span>إظهار الرابط للزوار</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs cursor-pointer self-end pb-2">
+                  <input id="linkPinnedCheckbox" type="checkbox" class="w-4 h-4 accent-amber-500 rounded" />
+                  <span>تثبيت في الأعلى</span>
+                </label>
+              </div>
+              <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label class="inline-flex items-center gap-2 text-xs cursor-pointer">
+                  <input id="linkPlayableCheckbox" type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
+                  <span>إظهار زر تشغيل هنا</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <button type="button" id="cancelEditLinkBtn" onclick="resetLinkForm()" class="hidden px-4 py-2 rounded-xl text-xs bg-white/10">إلغاء التعديل</button>
+                  <button type="submit" class="btn-primary px-5 py-2.5 rounded-xl text-xs sm:text-sm">حفظ الرابط</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-sm">الروابط المحفوظة (<span id="adminLinksCount">0</span>)</h4>
+            <div id="adminLinksList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: FILES -->
+        <div id="tab-files" class="admin-tab-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+              <h3 class="font-bold text-base accent-text flex items-center gap-2">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>رفع ملفات أو تصاميم من الجهاز</span>
+              </h3>
+              <p class="text-xs" style="color: var(--text-muted);">
+                ارفع صور تصاميم، ملفات صوتية (MP3)، فيديو (MP4)، أو ملفات PDF. تُحفظ محلياً في المتصفح وتعمل فوراً عند الضغط.
+              </p>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">التصنيف الافتراضي للملفات المرفوعة</label>
+                <select id="uploadFileCategorySelect" onchange="updateBranchSelects()" class="lux-input text-sm"></select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">الفرع داخل القسم (اختياري)</label>
+                <select id="uploadFileBranchSelect" class="lux-input text-sm"></select>
+              </div>
+              <label class="border-2 border-dashed border-white/15 hover:border-amber-400/60 rounded-2xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition bg-black/30">
+                <i data-lucide="file-plus-2" class="w-8 h-8 accent-text mb-2"></i>
+                <span class="text-sm font-bold">اضغط لاختيار ملف أو عدة ملفات</span>
+                <span class="text-[11px] mt-1" style="color: var(--text-muted);">PNG, JPG, SVG, MP3, MP4, PDF, TXT...</span>
+                <input id="deviceFileInput" type="file" multiple onchange="handleDeviceFilesUpload(event)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
+              <h3 class="font-bold text-base accent-text flex items-center gap-2">
+                <i data-lucide="globe" class="w-4 h-4"></i>
+                <span>إضافة ملف أو تصميم عبر رابط مباشر</span>
+              </h3>
+              <form onsubmit="addExternalFileUrl(event)" class="space-y-3">
+                <div>
+                  <label class="block text-xs mb-1" style="color: var(--text-muted);">اسم الملف أو التصميم *</label>
+                  <input id="extFileName" type="text" placeholder="مثال: تصميم الشعار الملكي" class="lux-input text-sm" required />
+                </div>
+                <div>
+                  <label class="block text-xs mb-1" style="color: var(--text-muted);">الرابط المباشر للملف *</label>
+                  <input id="extFileUrl" type="text" placeholder="https://example.com/design.png" class="lux-input text-sm" dir="ltr" required />
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs mb-1" style="color: var(--text-muted);">نوع التشغيل</label>
+                    <select id="extFileType" class="lux-input text-sm">
+                      <option value="image">صورة / تصميم</option>
+                      <option value="video">فيديو / بث</option>
+                      <option value="audio">ملف صوتي</option>
+                      <option value="pdf">مستند PDF / صفحة</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs mb-1" style="color: var(--text-muted);">التصنيف</label>
+                    <select id="extFileCategory" onchange="updateBranchSelects()" class="lux-input text-sm"></select>
+                  </div>
+                  <div>
+                    <label class="block text-xs mb-1" style="color: var(--text-muted);">الفرع</label>
+                    <select id="extFileBranch" class="lux-input text-sm"></select>
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary w-full py-2.5 rounded-xl text-sm">حفظ في الخزنة</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-bold text-sm">الملفات والتصاميم المحفوظة (<span id="adminFilesCount">0</span>)</h4>
+              <div class="flex items-center gap-2">
+                <span id="storageUsageText" class="text-xs" style="color: var(--text-muted);"></span>
+                <button type="button" onclick="cleanupTemporaryFiles()" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-white/10 hover:bg-white/20">تنظيف المؤقت</button>
+              </div>
+            </div>
+            <div id="adminFilesList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SECTIONS, BANNERS & TICKER -->
+        <div id="tab-sections" class="admin-tab-panel hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-base accent-text flex items-center gap-2">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>الشريط المتحرك العلوي (Ticker)</span>
+              </h3>
+              <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input id="tickerEnabledCheckbox" type="checkbox" onchange="saveTickerSettings()" class="w-4 h-4 accent-amber-500" />
+                <span>تفعيل الشريط</span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-3">
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">نص الشريط المتحرك (اكتب الكلام الذي تريده هنا)</label>
+                <input id="tickerTextInput" type="text" oninput="saveTickerSettings()" placeholder="أهلاً بكم في منصة ALMOGHANI • جميع الروابط والملفات جاهزة للتشغيل الفوري..." class="lux-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">سرعة الحركة</label>
+                <select id="tickerSpeedSelect" onchange="saveTickerSettings()" class="lux-input text-sm">
+                  <option value="36s">بطيئة وهادئة</option>
+                  <option value="24s">متوسطة (افتراضي)</option>
+                  <option value="14s">سريعة</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">لون خلفية الشريط</label>
+                <input id="tickerBgColorInput" type="color" oninput="saveTickerSettings()" class="w-full h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">لون خط الشريط</label>
+                <input id="tickerTextColorInput" type="color" oninput="saveTickerSettings()" class="w-full h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base accent-text flex items-center gap-2"><i data-lucide="radio" class="w-4 h-4"></i> شاشة البث المباشر الرئيسية</h3>
+              <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                <input id="liveEnabledCheckbox" type="checkbox" onchange="saveLiveSettings()" class="w-4 h-4 accent-amber-500" />
+                <span>تفعيل الشاشة</span>
+              </label>
+            </div>
+            <p class="text-xs" style="color: var(--text-muted);">يدعم HLS‏ (m3u8)، MPEG-DASH‏ (mpd)، YouTube، الفيديو المباشر، وروابط التضمين. بعض روابط RTMP/SRT تحتاج تحويلها إلى HLS أو DASH من مزود البث.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">رابط البث أو التضمين</label>
+                <input id="liveStreamUrlInput" type="text" oninput="saveLiveSettings()" placeholder="https://example.com/live.m3u8 أو رابط YouTube" class="lux-input text-sm" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">نوع المصدر</label>
+                <select id="liveStreamTypeSelect" onchange="saveLiveSettings()" class="lux-input text-sm">
+                  <option value="auto">تلقائي</option>
+                  <option value="hls">HLS / m3u8</option>
+                  <option value="dash">MPEG-DASH / mpd</option>
+                  <option value="youtube">YouTube</option>
+                  <option value="iframe">صفحة / تضمين</option>
+                  <option value="video">فيديو مباشر</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">عنوان شاشة البث</label>
+                <input id="liveStreamTitleInput" type="text" oninput="saveLiveSettings()" class="lux-input text-sm" placeholder="البث المباشر" />
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs cursor-pointer self-end pb-2">
+                <input id="liveStreamMutedCheckbox" type="checkbox" onchange="saveLiveSettings()" class="w-4 h-4 accent-amber-500" />
+                <span>بدء مكتومًا لتوافق الجوال</span>
+              </label>
+              <div class="sm:col-span-3 border-t border-white/10 pt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer self-center">
+                  <input id="waitingScreenEnabledCheckbox" type="checkbox" onchange="saveLiveSettings()" class="w-4 h-4 accent-amber-500" />
+                  <span>إظهار شاشة الانتظار عند توقف البث</span>
+                </label>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs mb-1" style="color: var(--text-muted);">رابط صورة شاشة الانتظار</label>
+                  <div class="flex gap-2">
+                    <input id="waitingScreenImageInput" type="text" oninput="saveLiveSettings()" class="lux-input text-sm" dir="ltr" placeholder="almoghani-live-waiting.png أو https://..." />
+                    <label class="glass-panel px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer flex items-center justify-center gap-1 shrink-0"><i data-lucide="upload" class="w-4 h-4 accent-text"></i><span>رفع</span><input type="file" accept="image/*" onchange="handleWaitingImageUpload(event)" class="hidden" /></label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base accent-text">الهيدر وقسم الترحيب الرئيسي (Header & Hero)</h3>
+              <div class="flex items-center gap-4">
+                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input id="headerQuickAddCheckbox" type="checkbox" onchange="saveLayoutControls()" class="w-4 h-4 accent-amber-500" />
+                  <span>إظهار زر الإضافة السريعة بالهيدر</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+                  <input id="heroVisibleCheckbox" type="checkbox" onchange="saveHeroSettings()" class="w-4 h-4 accent-amber-500" />
+                  <span>إظهار الهيرو</span>
+                </label>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">عنوان الهيرو</label>
+                <input id="heroTitleInput" type="text" oninput="saveHeroSettings()" class="lux-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">وصف الهيرو</label>
+                <input id="heroDescInput" type="text" oninput="saveHeroSettings()" class="lux-input text-sm" />
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="font-bold text-base accent-text">إضافة وحذف الأقسام والتصنيفات</h3>
+            <form onsubmit="addCustomCategory(event)" class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto_auto] gap-2">
+              <input id="newCategoryInput" type="text" placeholder="اسم القسم الجديد" class="lux-input text-sm" required />
+              <input id="newCategoryIconInput" type="text" value="📁" title="أيقونة القسم أو رابطها" class="lux-input text-sm w-full sm:w-20" />
+              <label class="glass-panel px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer flex items-center justify-center gap-1"><i data-lucide="upload" class="w-4 h-4 accent-text"></i><span>رفع أيقونة</span><input type="file" accept="image/*" onchange="handleNewCategoryIconUpload(event)" class="hidden" /></label>
+              <input id="newCategoryColorInput" type="color" value="#D4AF37" title="لون القسم" class="w-full sm:w-16 h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm shrink-0">إضافة قسم</button>
+            </form>
+            <div id="adminCategoriesList" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-base accent-text">إضافة فرع للقسم</h3>
+              <p class="text-xs mt-1" style="color: var(--text-muted);">أنشئ فروعًا داخل أي قسم لتنظيم الروابط والملفات، مثل: أخبار، بث مباشر، تصاميم أو مشاريع.</p>
+            </div>
+            <form onsubmit="addCategoryBranch(event)" class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2">
+              <select id="newBranchCategorySelect" class="lux-input text-sm" required></select>
+              <input id="newBranchNameInput" type="text" placeholder="اسم الفرع الجديد" class="lux-input text-sm" required />
+              <input id="newBranchIconInput" type="text" value="📂" title="أيقونة الفرع" class="lux-input text-sm w-full sm:w-20" />
+              <input id="newBranchColorInput" type="color" value="#D4AF37" title="لون الفرع" class="w-full sm:w-16 h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs sm:text-sm shrink-0">إضافة فرع</button>
+            </form>
+            <div id="adminBranchesList" class="space-y-2"></div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="font-bold text-base accent-text">إضافة وحذف البنرات</h3>
+            <form onsubmit="addCustomBanner(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">عنوان البنر *</label>
+                <input id="bannerTitleInput" type="text" placeholder="مثال: البث المباشر الخاص" class="lux-input text-sm" required />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">رابط عند الضغط (اختياري)</label>
+                <input id="bannerLinkInput" type="text" placeholder="https://almoghani.net/bth" class="lux-input text-sm" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">رابط صورة خلفية البنر (اختياري)</label>
+                <input id="bannerImgInput" type="text" placeholder="https://..." class="lux-input text-sm" dir="ltr" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">مكان الظهور</label>
+                <select id="bannerPosSelect" class="lux-input text-sm">
+                  <option value="top">أعلى المحتوى (تحت الهيرو)</option>
+                  <option value="bottom">أسفل الصفحة</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2 flex justify-end">
+                <button type="submit" class="btn-primary px-5 py-2 rounded-xl text-xs sm:text-sm">إضافة البنر</button>
+              </div>
+            </form>
+            <div id="adminBannersList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: THEME, BRANDING, SCREEN & APP ICON -->
+        <div id="tab-theme" class="admin-tab-panel hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="font-bold text-base accent-text">الهوية والشعار وأيقونة التطبيق</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">اسم الموقع / التطبيق</label>
+                <input id="brandTitleInput" type="text" oninput="saveBrandingSettings()" class="lux-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">الوصف الفرعي في الهيدر</label>
+                <input id="brandSubtitleInput" type="text" oninput="saveBrandingSettings()" class="lux-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">رابط صورة الشعار (أو ارفع من الجهاز)</label>
+                <div class="flex gap-2">
+                  <input id="brandLogoUrlInput" type="text" oninput="saveBrandingSettings()" placeholder="https://..." class="lux-input text-sm flex-1" dir="ltr" />
+                  <label class="glass-panel px-3 py-2 rounded-xl text-xs font-semibold cursor-pointer flex items-center gap-1 shrink-0 hover:border-amber-400/50">
+                    <i data-lucide="image" class="w-4 h-4 accent-text"></i>
+                    <span>رفع</span>
+                    <input type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs mb-1" style="color: var(--text-muted);">شكل الشعار</label>
+                  <select id="brandLogoShapeSelect" onchange="saveBrandingSettings()" class="lux-input text-sm">
+                    <option value="9999px">دائري</option>
+                    <option value="14px">مربع ناعم</option>
+                    <option value="4px">مربع حاد</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs mb-1" style="color: var(--text-muted);">حجم الشعار (px)</label>
+                  <input id="brandLogoSizeInput" type="number" min="32" max="80" oninput="saveBrandingSettings()" class="lux-input text-sm" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base accent-text">تغيير ألوان التصميم بالكامل ولون الخط</h3>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyThemePreset('gold')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">ملكي ذهبي</button>
+                <button type="button" onclick="applyThemePreset('crimson')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">قرمزي داكن</button>
+                <button type="button" onclick="applyThemePreset('emerald')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">زمردي فاخر</button>
+                <button type="button" onclick="applyThemePreset('light')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-200 text-slate-900">عصري فاتح</button>
+                <button type="button" onclick="applyThemePreset('ocean')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30">محيطي أزرق</button>
+                <button type="button" onclick="applyThemePreset('purple')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-violet-500/20 text-violet-300 border border-violet-500/30">بنفسجي ملكي</button>
+                <button type="button" onclick="applyThemePreset('sand')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-orange-500/20 text-orange-300 border border-orange-500/30">رملي دافئ</button>
+              </div>
+            </div>
+
+            <div class="border-t border-white/10 pt-3 space-y-2.5">
+              <label class="block text-xs font-bold accent-text">خلفية النجوم والفضاء الحمراء</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" onclick="setCosmicBgMode('off')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 border border-white/10">إيقاف</button>
+                <button type="button" onclick="setCosmicBgMode('planet-stars')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 border border-white/10">كوكب أحمر + نجوم</button>
+                <button type="button" onclick="setCosmicBgMode('stars-only')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 border border-white/10">نجوم حمراء فقط</button>
+                <button type="button" onclick="setCosmicBgMode('planet-only')" class="px-3 py-2 rounded-xl text-xs font-bold bg-white/5 hover:bg-white/10 border border-white/10">كوكب أحمر فقط</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">لون الخلفية</label>
+                <input id="colorBgMain" type="color" oninput="saveCustomColors()" class="w-full h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">لون التمييز والأزرار</label>
+                <input id="colorPrimary" type="color" oninput="saveCustomColors()" class="w-full h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">لون الخط الرئيسي</label>
+                <input id="colorTextMain" type="color" oninput="saveCustomColors()" class="w-full h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">لون النصوص الفرعية</label>
+                <input id="colorTextMuted" type="color" oninput="saveCustomColors()" class="w-full h-10 rounded-xl bg-transparent border border-white/15 cursor-pointer" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/10">
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">نوع الخط العربي</label>
+                <select id="fontFamilySelect" onchange="saveTypographyAndScreen()" class="lux-input text-sm">
+                  <option value="'IBM Plex Sans Arabic', sans-serif">IBM Plex Sans Arabic</option>
+                  <option value="'Cairo', sans-serif">Cairo (كايرو)</option>
+                  <option value="'Tajawal', sans-serif">Tajawal (تجوّل)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">حجم الخط العام</label>
+                <select id="fontScaleSelect" onchange="saveTypographyAndScreen()" class="lux-input text-sm">
+                  <option value="0.92">صغير</option>
+                  <option value="1">متوسط (افتراضي)</option>
+                  <option value="1.08">كبير</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">حواف شاشة التشغيل (px)</label>
+                <input id="playerRadiusInput" type="number" min="0" max="36" oninput="saveTypographyAndScreen()" class="lux-input text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-white/10">
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">مقاس / أبعاد شاشة العرض</label>
+                <select id="playerAspectSelect" onchange="saveTypographyAndScreen()" class="lux-input text-sm">
+                  <option value="16 / 9">عرض سينمائي (16:9)</option>
+                  <option value="9 / 16">طولي للجوال (9:16)</option>
+                  <option value="4 / 3">تقليدي (4:3)</option>
+                  <option value="auto">تلقائي حر (Auto)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">أقصى ارتفاع للشاشة (vh)</label>
+                <input id="playerMaxHeightInput" type="number" min="35" max="90" oninput="saveTypographyAndScreen()" class="lux-input text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">طريقة التشغيل الافتراضية</label>
+                <select id="playbackModeSelect" onchange="saveTypographyAndScreen()" class="lux-input text-sm">
+                  <option value="autoplay">تشغيل تلقائي مع شريط التحكم</option>
+                  <option value="muted-autoplay">تشغيل تلقائي مكتوم الصوت</option>
+                  <option value="manual">تشغيل يدوي عند الضغط</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: SECURITY & BACKUP -->
+        <div id="tab-security" class="admin-tab-panel hidden space-y-6">
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="font-bold text-base accent-text">تغيير كلمة مرور لوحة التحكم</h3>
+            <form onsubmit="changeAdminPasscode(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">كلمة المرور الجديدة</label>
+                <input id="newPasscodeInput" type="password" placeholder="أدخل الرمز الجديد" class="lux-input text-sm" required />
+              </div>
+              <div>
+                <label class="block text-xs mb-1" style="color: var(--text-muted);">تأكيد كلمة المرور</label>
+                <input id="confirmPasscodeInput" type="password" placeholder="أعد كتابة الرمز" class="lux-input text-sm" required />
+              </div>
+              <button type="submit" class="btn-primary py-2.5 px-4 rounded-xl text-sm">حفظ كلمة المرور</button>
+            </form>
+            <div class="border-t border-white/10 pt-4">
+              <label class="block text-xs mb-1" style="color: var(--text-muted);">القفل التلقائي بعد عدم النشاط</label>
+              <select id="autoLockSelect" onchange="saveAutoLockSettings()" class="lux-input text-sm max-w-xs">
+                <option value="0">معطل — قفل يدوي فقط</option>
+                <option value="5">بعد 5 دقائق</option>
+                <option value="15">بعد 15 دقيقة</option>
+                <option value="30">بعد 30 دقيقة</option>
+                <option value="60">بعد ساعة</option>
+              </select>
+              <p class="text-[11px] mt-2" style="color: var(--text-muted);">هذه حماية محلية للواجهة؛ لا تستبدل نظام مصادقة خادمي.</p>
+            </div>
+          </div>
+
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+            <h3 class="font-bold text-base accent-text">النسخ الاحتياطي واستعادة البيانات</h3>
+            <p class="text-xs" style="color: var(--text-muted);">
+              يمكنك تصدير الروابط والأقسام والبنرات وإعدادات التصميم والملفات المحلية من IndexedDB إلى ملف JSON واحد لنقله إلى جهاز آخر.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="exportBackupJson()" class="btn-primary px-4 py-2.5 rounded-xl text-xs sm:text-sm inline-flex items-center gap-2">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>تصدير نسخة احتياطية (JSON)</span>
+              </button>
+
+              <label class="glass-panel px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer inline-flex items-center gap-2 hover:border-amber-400/50">
+                <i data-lucide="upload" class="w-4 h-4 accent-text"></i>
+                <span>استيراد نسخة (JSON)</span>
+                <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+              </label>
+
+              <button onclick="triggerFactoryReset()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 inline-flex items-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>استعادة الإعدادات الافتراضية</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div id="confirmDialogModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-2xl w-full max-w-sm p-5 space-y-4 text-center">
+      <h4 id="confirmDialogTitle" class="font-bold text-base">تأكيد الإجراء</h4>
+      <p id="confirmDialogMsg" class="text-xs" style="color: var(--text-muted);">هل أنت متأكد من المتابعة؟</p>
+      <div class="flex gap-2 pt-1">
+        <button id="confirmDialogYesBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500">نعم، متابعة</button>
+        <button onclick="closeConfirmDialog()" class="flex-1 py-2 rounded-xl text-xs font-semibold glass-panel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] pointer-events-none flex flex-col items-center gap-2 w-max max-w-[92vw]"></div>
+
+  <script>
+    const STORAGE_KEY = 'almoghani_personal_vault_v1';
+    const DB_NAME = 'AlmoghanVaultFilesDB';
+    const DB_STORE = 'files_store';
+
+    const DEFAULT_STATE = {
+      passcode: '1234',
+      security: { autoLockMinutes: 30 },
+      categoryMeta: {},
+      branches: [],
+      branding: {
+        title: 'ALMOGHANI',
+        subtitle: 'الخزنة الشخصية ومنصة الروابط والملفات',
+        logoUrl: '',
+        logoShape: '9999px',
+        logoSize: 46,
+        showQuickAdd: true
+      },
+      theme: {
+        bgMain: '#07080B',
+        cardBg: 'rgba(18, 21, 30, 0.72)',
+        primary: '#D4AF37',
+        textMain: '#F8FAFC',
+        textMuted: '#94A3B8',
+        fontFamily: "'IBM Plex Sans Arabic', sans-serif",
+        fontScale: 1,
+        playerRadius: 16,
+        playerAspect: '16 / 9',
+        playerMaxHeight: 72,
+        playbackMode: 'autoplay',
+        cosmicBgMode: 'off'
+      },
+      live: {
+        enabled: true,
+        url: 'https://almoghani.net/bth-embed',
+        type: 'iframe',
+        title: 'البث المباشر',
+        muted: true,
+        waitingScreenEnabled: true,
+        waitingScreenImage: 'almoghani-live-waiting.png'
+      },
+      hero: {
+        visible: true,
+        title: 'مرحباً بك في منصتك الخاصة',
+        desc: 'احفظ روابطك المهمة، ملفاتك الصوتية والمرئية، وتصاميمك في مكان واحد فاخر. اضغط على عنوان أي موقع للانتقال فوراً، أو اضغط على أي ملف لتشغيله ومعاينته مباشرة.'
+      },
+      ticker: {
+        enabled: true,
+        text: 'أهلاً بك في منصتك الخاصة ALMOGHANI • اضغط على عنوان أي موقع للانتقال مباشرة أو تشغيل هنا • اضغط على أي ملف أو تصميم للتشغيل الفوري',
+        speed: '24s',
+        bg: '#141722',
+        color: '#D4AF37'
+      },
+      viewMode: 'grid',
+      categories: ['الروابط', 'الصوتيات والفيديو', 'الصور والتصاميم', 'المستندات'],
+      links: [
+        {
+          id: 'lnk-almoghani-net',
+          title: 'ALMOGHANI NET',
+          url: 'https://almoghani.net',
+          desc: 'الموقع الرسمي — https://almoghani.net',
+          category: 'الروابط',
+          icon: '🌐',
+          playable: true,
+          openMode: 'player',
+          visible: true,
+          pinned: true,
+          _order: 1
+        },
+        {
+          id: 'lnk-almoghani-live',
+          title: 'ALMOGHANI LIVE',
+          url: 'https://almoghani.net/live',
+          desc: 'البث المباشر — https://almoghani.net/live',
+          category: 'الروابط',
+          icon: '📡',
+          playable: true,
+          openMode: 'player',
+          visible: true,
+          pinned: true,
+          _order: 2
+        },
+        {
+          id: 'lnk-screen-1',
+          title: 'مشاركة الشاشه 1',
+          url: 'https://almoghani.net/bth',
+          desc: 'غرفة مشاركة الشاشة 1 — https://almoghani.net/bth',
+          category: 'الروابط',
+          icon: '🖥️',
+          playable: true,
+          openMode: 'player',
+          visible: true,
+          pinned: false,
+          _order: 3
+        },
+        {
+          id: 'lnk-screen-2',
+          title: 'مشاركة الشاشة 2',
+          url: 'https://almoghani-live-control.lovable.app',
+          desc: 'غرفة مشاركة الشاشة 2 — https://almoghani-live-control.lovable.app',
+          category: 'الروابط',
+          icon: '🎛️',
+          playable: true,
+          openMode: 'player',
+          visible: true,
+          pinned: false,
+          _order: 4
+        },
+        {
+          id: 'lnk-screen-3',
+          title: 'مشاركة الشاشة 3',
+          url: 'https://almoghani.lovable.app',
+          desc: 'غرفة مشاركة الشاشة 3 — https://almoghani.lovable.app',
+          category: 'الروابط',
+          icon: '📺',
+          playable: true,
+          openMode: 'player',
+          visible: true,
+          pinned: false,
+          _order: 5
+        },
+        {
+          id: 'lnk-voice-change',
+          title: 'تغير الصوت',
+          url: 'https://almoghani.net/mic',
+          desc: 'قسم تغير الصوت — https://almoghani.net/mic',
+          category: 'الصوتيات والفيديو',
+          icon: '🎙️',
+          playable: true,
+          openMode: 'player',
+          visible: true,
+          pinned: false,
+          _order: 6
+        }
+      ],
+      banners: []
+    };
+
+    let appState = loadState();
+    if (!appState.live?.url) {
+      appState.live = {
+        ...(appState.live || {}),
+        enabled: true,
+        url: 'https://almoghani.net/bth-embed',
+        type: 'iframe',
+        title: 'البث المباشر',
+        muted: true
+      };
+      saveState();
+    }
+    let activeCategory = 'الكل';
+    let activeBranchId = '';
+    let isAdminUnlocked = false;
+    let activeAdminTab = 'links';
+    let cachedFiles = [];
+    let currentHls = null;
+    let activeObjectUrls = [];
+
+    function cloneDefaultState() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = cloneDefaultState();
+        return {
+          ...base,
+          ...parsed,
+          branding: { ...base.branding, ...(parsed.branding || {}) },
+          theme: { ...base.theme, ...(parsed.theme || {}) },
+          live: { ...base.live, ...(parsed.live || {}) },
+          hero: { ...base.hero, ...(parsed.hero || {}) },
+          ticker: { ...base.ticker, ...(parsed.ticker || {}) },
+          security: { ...base.security, ...(parsed.security || {}) },
+          categoryMeta: { ...base.categoryMeta, ...(parsed.categoryMeta || {}) },
+          branches: Array.isArray(parsed.branches) ? parsed.branches.map((branch, index) => ({
+            id: branch.id || `branch-${index}-${Date.now()}`,
+            category: branch.category || base.categories[0],
+            name: branch.name || 'فرع',
+            icon: branch.icon || '📂',
+            color: branch.color || base.theme.primary
+          })) : [],
+          links: (parsed.links && parsed.links.length ? parsed.links : base.links).map((link, index) => ({
+            ...link,
+            branchId: link.branchId || '',
+            playable: link.playable !== false,
+            openMode: link.openMode || 'player',
+            visible: link.visible !== false,
+            pinned: !!link.pinned,
+            _order: Number.isFinite(link._order) ? link._order : index
+          }))
+        };
+      } catch (e) {
+        return cloneDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('تعذر الحفظ في المتصفح: المساحة ممتلئة', 'error');
+      }
+    }
+
+    function openFilesDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB not supported'));
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function getAllStoredFiles() {
+      try {
+        const db = await openFilesDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readonly');
+          const store = tx.objectStore(DB_STORE);
+          const req = store.getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function saveStoredFile(record) {
+      try {
+        const db = await openFilesDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (err) {
+        if (record.externalUrl) {
+          appState.links.unshift({
+            id: record.id,
+            title: record.name,
+            url: record.externalUrl,
+            desc: `ملف خارجي (${record.fileType})`,
+            category: record.category || 'الملفات',
+            icon: '📁',
+            playable: true,
+            openMode: 'player'
+          });
+          saveState();
+        } else {
+          throw err;
+        }
+      }
+    }
+
+    async function deleteStoredFile(id) {
+      try {
+        const db = await openFilesDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    async function clearAllStoredFiles() {
+      try {
+        const db = await openFilesDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    // Optional Crimson Starry Cosmic Background
+    let cosmicRaf = null;
+    let cosmicStars = [];
+
+    function setCosmicBgMode(mode) {
+      appState.theme.cosmicBgMode = mode;
+      saveState();
+      applyAllVisualSettings();
+      showToast('تم تحديث خلفية النجوم والفضاء');
+    }
+
+    function syncCosmicBackground() {
+      const mode = appState.theme.cosmicBgMode || 'off';
+      const layer = document.getElementById('cosmicBgLayer');
+      const canvas = document.getElementById('cosmicBgCanvas');
+      if (!layer || !canvas) return;
+
+      if (mode === 'off') {
+        layer.style.display = 'none';
+        if (cosmicRaf) cancelAnimationFrame(cosmicRaf);
+        cosmicRaf = null;
+        return;
+      }
+
+      layer.style.display = 'block';
+      const ctx = canvas.getContext('2d');
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const count = Math.min(180, Math.max(70, Math.floor((canvas.width * canvas.height) / 6500)));
+        cosmicStars = Array.from({ length: count }, () => ({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: 1 + Math.random() * 2.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.015 + Math.random() * 0.03
+        }));
+      };
+      resize();
+      window.onresize = resize;
+
+      if (cosmicRaf) cancelAnimationFrame(cosmicRaf);
+      const render = (t) => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (mode === 'planet-stars' || mode === 'planet-only') {
+          const rad = Math.min(canvas.width * 0.52, canvas.height * 0.38, 280);
+          const cx = canvas.width * 0.14;
+          const cy = canvas.height * 0.35;
+          const g = ctx.createRadialGradient(cx - rad * 0.25, cy - rad * 0.2, rad * 0.08, cx, cy, rad);
+          g.addColorStop(0, '#5c0918');
+          g.addColorStop(0.65, '#25040a');
+          g.addColorStop(1, '#090103');
+          ctx.save();
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        if (mode === 'planet-stars' || mode === 'stars-only') {
+          cosmicStars.forEach((s) => {
+            s.phase += s.speed;
+            const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = '#ff2a4b';
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          });
+        }
+        cosmicRaf = requestAnimationFrame(render);
+      };
+      cosmicRaf = requestAnimationFrame(render);
+    }
+
+    function applyAllVisualSettings() {
+      const root = document.documentElement;
+      const t = appState.theme;
+      const b = appState.branding;
+
+      root.style.setProperty('--bg-main', t.bgMain);
+      root.style.setProperty('--card-bg', t.cardBg || 'rgba(18, 21, 30, 0.72)');
+      root.style.setProperty('--primary-color', t.primary);
+      root.style.setProperty('--primary-glow', hexToRgba(t.primary, 0.25));
+      root.style.setProperty('--text-main', t.textMain);
+      root.style.setProperty('--text-muted', t.textMuted);
+      root.style.setProperty('--font-family', t.fontFamily);
+      root.style.setProperty('--font-scale', t.fontScale);
+      root.style.setProperty('--player-radius', `${t.playerRadius}px`);
+      root.style.setProperty('--player-aspect', t.playerAspect || '16 / 9');
+      root.style.setProperty('--player-max-height', `${t.playerMaxHeight || 72}vh`);
+
+      document.title = `${b.title} — ${b.subtitle}`;
+      document.getElementById('appleMobileTitleMeta').setAttribute('content', b.title);
+      document.getElementById('headerSiteTitle').textContent = b.title;
+      document.getElementById('headerSiteSubtitle').textContent = b.subtitle;
+
+      const quickAddBtn = document.getElementById('quickAddBtn');
+      if (b.showQuickAdd !== false) {
+        quickAddBtn.classList.remove('sm:hidden');
+        quickAddBtn.classList.add('sm:inline-flex');
+      } else {
+        quickAddBtn.classList.remove('sm:inline-flex');
+        quickAddBtn.classList.add('hidden');
+      }
+
+      const logoWrapper = document.getElementById('headerLogoWrapper');
+      const logoImg = document.getElementById('headerLogoImg');
+      const logoFallback = document.getElementById('headerLogoFallback');
+      logoWrapper.style.width = `${b.logoSize}px`;
+      logoWrapper.style.height = `${b.logoSize}px`;
+      logoWrapper.style.borderRadius = b.logoShape;
+
+      if (b.logoUrl && b.logoUrl.trim()) {
+        logoImg.src = b.logoUrl.trim();
+        logoImg.classList.remove('hidden');
+        logoFallback.classList.add('hidden');
+        document.getElementById('appleTouchIcon').href = b.logoUrl.trim();
+        document.getElementById('dynamicFavicon').href = b.logoUrl.trim();
+      } else {
+        logoImg.classList.add('hidden');
+        logoFallback.classList.remove('hidden');
+        logoFallback.textContent = (b.title || 'A').charAt(0).toUpperCase();
+      }
+
+      const tickerBar = document.getElementById('topTickerBar');
+      const tickerContent = document.getElementById('topTickerContent');
+      if (appState.ticker.enabled && appState.ticker.text.trim()) {
+        tickerBar.classList.remove('hidden');
+        root.style.setProperty('--ticker-bg', appState.ticker.bg);
+        root.style.setProperty('--ticker-text', appState.ticker.color);
+        root.style.setProperty('--ticker-duration', appState.ticker.speed);
+        tickerContent.textContent = appState.ticker.text;
+      } else {
+        tickerBar.classList.add('hidden');
+      }
+
+      const heroSec = document.getElementById('heroSection');
+      if (appState.hero.visible) {
+        heroSec.classList.remove('hidden');
+        document.getElementById('heroTitle').textContent = appState.hero.title;
+        document.getElementById('heroDesc').textContent = appState.hero.desc;
+      } else {
+        heroSec.classList.add('hidden');
+      }
+
+      const gridBtn = document.getElementById('viewGridBtn');
+      const listBtn = document.getElementById('viewListBtn');
+      if (appState.viewMode === 'grid') {
+        gridBtn.className = 'p-2 rounded-lg btn-primary';
+        listBtn.className = 'p-2 rounded-lg text-slate-400 hover:text-white';
+      } else {
+        listBtn.className = 'p-2 rounded-lg btn-primary';
+        gridBtn.className = 'p-2 rounded-lg text-slate-400 hover:text-white';
+      }
+
+      syncCosmicBackground();
+      renderCategoryTabs();
+      renderCustomBanners();
+      renderLivePlayer();
+      updatePwaManifest();
+    }
+
+    function hexToRgba(hex, alpha) {
+      if (!hex || !hex.startsWith('#')) return `rgba(212, 175, 55, ${alpha})`;
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function normalizeUrl(url) {
+      const clean = (url || '').trim();
+      if (!clean) return '#';
+      if (/^(https?:\/\/|mailto:|tel:|blob:|data:)/i.test(clean)) return clean;
+      return 'https://' + clean;
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('categoryTabsContainer');
+      const allCats = ['الكل', ...appState.categories];
+      container.innerHTML = allCats.map(cat => {
+        const isActive = activeCategory === cat;
+        const meta = getCategoryMeta(cat);
+        const iconMarkup = String(meta.icon || '').startsWith('data:image')
+          ? `<img src="${meta.icon}" class="w-4 h-4 rounded object-cover inline-block align-middle" alt="" />`
+          : `<span class="me-1">${escapeHtml(meta.icon || '')}</span>`;
+        return `
+          <button onclick="selectCategory('${escapeHtml(cat)}')" title="${escapeHtml(meta.label || cat)}"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${isActive ? 'btn-primary' : 'bg-white/5 hover:bg-white/10 border border-white/10'}" style="${cat !== 'الكل' ? `border-color:${escapeHtml(meta.color)}55` : ''}">
+            ${iconMarkup}${escapeHtml(cat)}
+          </button>
+        `;
+      }).join('');
+      renderBranchTabs();
+    }
+
+    function getBranchesForCategory(category) {
+      return (appState.branches || []).filter(branch => branch.category === category);
+    }
+
+    function getBranchById(id) {
+      return (appState.branches || []).find(branch => branch.id === id);
+    }
+
+    function renderBranchTabs() {
+      const container = document.getElementById('branchTabsContainer');
+      if (!container) return;
+      const branches = activeCategory === 'الكل' ? [] : getBranchesForCategory(activeCategory);
+      if (!branches.length) {
+        activeBranchId = '';
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        container.classList.remove('flex');
+        return;
+      }
+      container.classList.remove('hidden');
+      container.classList.add('flex');
+      const all = [{ id: '', name: 'كل الفروع', icon: '🗂️', color: appState.theme.primary }, ...branches];
+      container.innerHTML = all.map(branch => `
+        <button onclick="selectBranch('${escapeHtml(branch.id)}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${activeBranchId === branch.id ? 'btn-primary' : 'bg-white/5 hover:bg-white/10 border border-white/10'}" style="border-color:${escapeHtml(branch.color || appState.theme.primary)}66">
+          <span class="me-1">${escapeHtml(branch.icon || '📂')}</span>${escapeHtml(branch.name)}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      activeBranchId = '';
+      renderCategoryTabs();
+      renderVaultItems();
+    }
+
+    function selectBranch(branchId) {
+      activeBranchId = branchId;
+      renderBranchTabs();
+      renderVaultItems();
+    }
+
+    function setViewMode(mode) {
+      appState.viewMode = mode;
+      saveState();
+      applyAllVisualSettings();
+      renderVaultItems();
+    }
+
+    function destroyLivePlayer() {
+      if (window.currentLiveHls) { window.currentLiveHls.destroy(); window.currentLiveHls = null; }
+      if (window.currentLiveDash) { window.currentLiveDash.reset(); window.currentLiveDash = null; }
+    }
+
+    function getYouTubeId(url) {
+      const match = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function renderWaitingScreen(message) {
+      const container = document.getElementById('livePlayerContainer');
+      const live = appState.live || {};
+      const image = live.waitingScreenImage || 'almoghani-live-waiting.png';
+      if (live.waitingScreenEnabled !== false && image) {
+        const imageUrl = /^(https?:\/\/|data:image|blob:|\/|\.\/)/i.test(image) ? image : `./${image}`;
+        const safeImage = escapeHtml(imageUrl);
+        container.innerHTML = `<div class="viewer-media-frame w-full overflow-hidden bg-black flex items-center justify-center relative"><img src="${safeImage}" alt="شاشة انتظار ALMOGHANI LIVE" class="w-full h-full object-contain" /><span class="absolute bottom-3 right-3 left-3 text-center text-[11px] font-semibold rounded-lg px-3 py-1.5 bg-black/60 text-white/80">${escapeHtml(message || 'البث غير متاح حاليًا')}</span></div>`;
+      } else {
+        container.innerHTML = `<div class="p-10 text-center text-sm" style="color:var(--text-muted)"><i data-lucide="radio-off" class="w-10 h-10 mx-auto mb-3 opacity-60"></i><p>${escapeHtml(message || 'البث غير متاح حاليًا')}</p></div>`;
+        lucide.createIcons();
+      }
+    }
+
+    function renderLivePlayer() {
+      const container = document.getElementById('livePlayerContainer');
+      if (!container) return;
+      destroyLivePlayer();
+      const live = appState.live || {};
+      document.getElementById('heroTitle').textContent = live.title || 'البث المباشر';
+      if (!live.enabled) {
+        renderWaitingScreen('شاشة البث متوقفة مؤقتًا');
+        return;
+      }
+      const url = normalizeUrl(live.url || '');
+      if (!live.url || url === '#') {
+        renderWaitingScreen('البث غير متاح حاليًا');
+        return;
+      }
+      const type = live.type || 'auto';
+      const ytId = getYouTubeId(url);
+      if (type === 'youtube' || ytId) {
+        const mute = live.muted !== false ? '&mute=1' : '';
+        container.innerHTML = `<div class="viewer-media-frame w-full overflow-hidden bg-black"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId || ''}?autoplay=1${mute}&rel=0" frameborder="0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`;
+      } else if (type === 'dash' || /\.mpd(?:\?|$)/i.test(url)) {
+        container.innerHTML = `<video id="liveVideoEl" controls autoplay playsinline class="viewer-media-frame bg-black"></video>`;
+        const video = document.getElementById('liveVideoEl'); video.muted = live.muted !== false;
+        if (window.dashjs) { window.currentLiveDash = dashjs.MediaPlayer().create(); window.currentLiveDash.initialize(video, url, true); }
+        else video.src = url;
+      } else if (type === 'hls' || /\.m3u8(?:\?|$)/i.test(url)) {
+        container.innerHTML = `<video id="liveVideoEl" controls autoplay playsinline class="viewer-media-frame bg-black"></video>`;
+        const video = document.getElementById('liveVideoEl'); video.muted = live.muted !== false;
+        if (window.Hls && Hls.isSupported()) { window.currentLiveHls = new Hls(); window.currentLiveHls.loadSource(url); window.currentLiveHls.attachMedia(video); }
+        else { video.src = url; }
+      } else if (type === 'iframe') {
+        container.innerHTML = `<iframe src="${escapeHtml(url)}" class="viewer-media-frame w-full bg-white" frameborder="0" allow="microphone; camera; display-capture; autoplay; fullscreen" allowfullscreen></iframe>`;
+      } else {
+        container.innerHTML = `<video id="liveVideoEl" src="${escapeHtml(url)}" controls autoplay playsinline class="viewer-media-frame bg-black"></video>`;
+        document.getElementById('liveVideoEl').muted = live.muted !== false;
+      }
+      lucide.createIcons();
+    }
+
+    function renderCustomBanners() {
+      const topContainer = document.getElementById('customBannersTop');
+      const bottomContainer = document.getElementById('customBannersBottom');
+      const topBanners = appState.banners.filter(b => b.position === 'top');
+      const bottomBanners = appState.banners.filter(b => b.position === 'bottom');
+
+      const renderList = (list) => list.map(b => {
+        const hasLink = b.link && b.link.trim();
+        const tag = hasLink ? 'a' : 'div';
+        const linkAttrs = hasLink ? `href="${escapeHtml(normalizeUrl(b.link))}" target="_blank" rel="noopener noreferrer"` : '';
+        const bgStyle = b.image ? `background-image: linear-gradient(to left, rgba(7,8,11,0.88), rgba(7,8,11,0.45)), url('${escapeHtml(b.image)}'); background-size: cover; background-position: center;` : '';
+        return `
+          <${tag} ${linkAttrs} style="${bgStyle}" class="glass-panel glass-card-hover rounded-2xl p-5 flex items-center justify-between gap-4 min-h-[96px]">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-white/10 accent-text font-bold">مميز</span>
+              <h4 class="font-extrabold text-base sm:text-lg mt-1">${escapeHtml(b.title)}</h4>
+            </div>
+            ${hasLink ? `<span class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center shrink-0"><i data-lucide="arrow-up-left" class="w-4 h-4"></i></span>` : ''}
+          </${tag}>
+        `;
+      }).join('');
+
+      topContainer.innerHTML = renderList(topBanners);
+      bottomContainer.innerHTML = renderList(bottomBanners);
+      lucide.createIcons();
+    }
+
+    async function refreshAndRenderAll() {
+      cachedFiles = await getAllStoredFiles();
+      applyAllVisualSettings();
+      renderVaultItems();
+      if (isAdminUnlocked) {
+        renderAdminLists();
+      }
+      lucide.createIcons();
+    }
+
+    function renderVaultItems() {
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const container = document.getElementById('vaultItemsContainer');
+      const emptyState = document.getElementById('emptyVaultState');
+
+      const linkItems = appState.links
+        .filter(l => l.visible !== false)
+        .sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned) || (a._order || 0) - (b._order || 0))
+        .map(l => ({ ...l, kind: 'link' }));
+      const fileItems = cachedFiles.map(f => ({ ...f, kind: 'file' }));
+      const combined = [...linkItems, ...fileItems];
+
+      const filtered = combined.filter(item => {
+        const matchesCat = activeCategory === 'الكل' || item.category === activeCategory;
+        const matchesBranch = !activeBranchId || item.branchId === activeBranchId;
+        const title = (item.title || item.name || '').toLowerCase();
+        const desc = (item.desc || item.fileType || '').toLowerCase();
+        const matchesQuery = !query || title.includes(query) || desc.includes(query);
+        return matchesCat && matchesBranch && matchesQuery;
+      });
+
+      document.getElementById('itemsCountBadge').textContent = `${filtered.length} عنصر`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.className = appState.viewMode === 'grid'
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4'
+        : 'flex flex-col gap-3';
+
+      container.innerHTML = filtered.map(item => {
+        if (item.kind === 'link') {
+          const safeHref = escapeHtml(normalizeUrl(item.url));
+          const opensInline = item.openMode === 'player' || item.playable !== false;
+          const linkHref = opensInline ? '#' : safeHref;
+          const linkClick = opensInline ? `onclick="event.preventDefault(); openInlineLinkPlayer('${item.id}')"` : '';
+          return `
+            <article class="glass-panel glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xl shrink-0">
+                  ${escapeHtml(item.icon || '🔗')}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/5 border border-white/10 accent-text font-semibold">
+                      ${escapeHtml(item.category || 'روابط')}
+                    </span>
+                    ${getBranchById(item.branchId) ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 font-semibold">${escapeHtml(getBranchById(item.branchId).name)}</span>` : ''}
+                  </div>
+                  <a href="${linkHref}" ${linkClick} ${opensInline ? '' : 'target="_blank" rel="noopener noreferrer"'}
+                     class="block font-extrabold text-base hover:underline accent-text leading-snug break-words">
+                    ${escapeHtml(item.title)}
+                  </a>
+                  ${item.desc ? `<p class="text-xs mt-1 line-clamp-2" style="color: var(--text-muted);">${escapeHtml(item.desc)}</p>` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                <a href="${safeHref}" target="_blank" rel="noopener noreferrer"
+                   class="text-xs font-semibold inline-flex items-center gap-1 hover:opacity-80" style="color: var(--text-muted);">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5 accent-text"></i>
+                  <span>فتح خارجي</span>
+                </a>
+                ${item.playable !== false ? `
+                  <button type="button" onclick="openInlineLinkPlayer('${item.id}')" class="btn-primary px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5">
+                    <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                    <span>تشغيل هنا</span>
+                  </button>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        } else {
+          const badgeInfo = getFileTypeBadge(item.fileType);
+          const sizeLabel = item.size ? formatBytes(item.size) : 'رابط مباشر';
+          return `
+            <article onclick="openStoredFileViewer('${item.id}')"
+              class="glass-panel glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3 cursor-pointer group">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+                  <i data-lucide="${badgeInfo.icon}" class="w-5 h-5 accent-text"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 mb-1">
+                    <span class="text-[11px] px-2 py-0.5 rounded-md bg-white/5 border border-white/10 accent-text font-semibold">
+                      ${escapeHtml(item.category || 'ملفات')}
+                    </span>
+                    ${getBranchById(item.branchId) ? `<span class="text-[10px] px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-300 font-semibold">${escapeHtml(getBranchById(item.branchId).name)}</span>` : ''}
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">
+                      ${badgeInfo.label}
+                    </span>
+                  </div>
+                  <h3 class="font-extrabold text-base group-hover:underline leading-snug break-words">
+                    ${escapeHtml(item.name)}
+                  </h3>
+                  <p class="text-[11px] mt-1" style="color: var(--text-muted);">الحجم: ${sizeLabel} • اضغط للتشغيل والمعاينة</p>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-white/10">
+                <span class="text-xs font-bold accent-text inline-flex items-center gap-1.5">
+                  <i data-lucide="play-circle" class="w-4 h-4"></i>
+                  <span>تشغيل هنا</span>
+                </span>
+                <i data-lucide="maximize-2" class="w-3.5 h-3.5 opacity-60"></i>
+              </div>
+            </article>
+          `;
+        }
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function getFileTypeBadge(type) {
+      switch (type) {
+        case 'image': return { label: 'تصميم / صورة', icon: 'image' };
+        case 'video': return { label: 'فيديو', icon: 'film' };
+        case 'audio': return { label: 'صوت', icon: 'music' };
+        case 'pdf': return { label: 'مستند / PDF', icon: 'file-text' };
+        default: return { label: 'ملف', icon: 'file' };
+      }
+    }
+
+    function getPlaybackAttributes() {
+      const mode = appState.theme.playbackMode || 'autoplay';
+      if (mode === 'manual') return { autoplayAttr: '', shouldMute: false };
+      if (mode === 'muted-autoplay') return { autoplayAttr: 'autoplay', shouldMute: true };
+      return { autoplayAttr: 'autoplay', shouldMute: false };
+    }
+
+    function syncViewerMuteButton() {
+      const muteBtn = document.getElementById('viewerMuteToggleBtn');
+      const mediaEl = document.querySelector('#viewerBody video, #viewerBody audio');
+      if (!mediaEl) {
+        muteBtn.classList.add('hidden');
+        return;
+      }
+      muteBtn.classList.remove('hidden');
+      const icon = document.getElementById('viewerMuteIcon');
+      icon.setAttribute('data-lucide', mediaEl.muted ? 'volume-x' : 'volume-2');
+      lucide.createIcons();
+    }
+
+    function toggleViewerMute() {
+      const mediaEl = document.querySelector('#viewerBody video, #viewerBody audio');
+      if (!mediaEl) return;
+      mediaEl.muted = !mediaEl.muted;
+      syncViewerMuteButton();
+    }
+
+    function openInlineLinkPlayer(linkId) {
+      const item = appState.links.find(l => l.id === linkId);
+      if (!item) return;
+
+      const url = normalizeUrl(item.url);
+      const viewerBody = document.getElementById('viewerBody');
+      const extBtn = document.getElementById('viewerExternalBtn');
+      const dlBtn = document.getElementById('viewerDownloadBtn');
+      const { autoplayAttr, shouldMute } = getPlaybackAttributes();
+
+      document.getElementById('viewerTitle').textContent = item.title;
+      extBtn.href = url;
+      extBtn.classList.remove('hidden');
+      extBtn.classList.add('inline-flex');
+      dlBtn.classList.add('hidden');
+
+      destroyActiveMedia();
+
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch) {
+        const ytAuto = appState.theme.playbackMode === 'manual' ? '' : '&autoplay=1';
+        const ytMute = shouldMute ? '&mute=1' : '';
+        viewerBody.innerHTML = `
+          <div class="viewer-media-frame overflow-hidden bg-black">
+            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytMatch[1]}?rel=0${ytAuto}${ytMute}" frameborder="0" allow="microphone; camera; display-capture; autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+          </div>
+        `;
+      } else if (url.toLowerCase().includes('.m3u8')) {
+        viewerBody.innerHTML = `<video id="inlineVideoEl" controls ${autoplayAttr} playsinline class="viewer-media-frame bg-black"></video>`;
+        const video = document.getElementById('inlineVideoEl');
+        video.muted = shouldMute;
+        if (window.Hls && Hls.isSupported()) {
+          currentHls = new Hls();
+          currentHls.loadSource(url);
+          currentHls.attachMedia(video);
+        } else {
+          video.src = url;
+        }
+      } else if (/\.mpd(?:\?|$)/i.test(url)) {
+        viewerBody.innerHTML = `<video id="inlineVideoEl" controls ${autoplayAttr} playsinline class="viewer-media-frame bg-black"></video>`;
+        const video = document.getElementById('inlineVideoEl');
+        video.muted = shouldMute;
+        if (window.dashjs) {
+          const dash = dashjs.MediaPlayer().create();
+          dash.initialize(video, url, appState.theme.playbackMode !== 'manual');
+        } else {
+          video.src = url;
+        }
+      } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
+        viewerBody.innerHTML = `<video id="inlineVideoEl" src="${escapeHtml(url)}" controls ${autoplayAttr} playsinline class="viewer-media-frame bg-black"></video>`;
+        document.getElementById('inlineVideoEl').muted = shouldMute;
+      } else if (/\.(mp3|wav|m4a|ogg)(\?|$)/i.test(url)) {
+        viewerBody.innerHTML = `
+          <div class="w-full max-w-md p-6 glass-panel rounded-2xl text-center space-y-4">
+            <div class="w-16 h-16 rounded-full btn-primary flex items-center justify-center mx-auto">
+              <i data-lucide="music" class="w-8 h-8"></i>
+            </div>
+            <h4 class="font-bold">${escapeHtml(item.title)}</h4>
+            <audio id="inlineAudioEl" src="${escapeHtml(url)}" controls ${autoplayAttr} class="w-full"></audio>
+          </div>
+        `;
+        document.getElementById('inlineAudioEl').muted = shouldMute;
+      } else {
+        viewerBody.innerHTML = `<iframe src="${escapeHtml(url)}" class="w-full h-[70vh] rounded-xl bg-white" frameborder="0" allow="microphone; camera; display-capture; autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      }
+
+      showViewerModal();
+      syncViewerMuteButton();
+    }
+
+    function openStoredFileViewer(fileId) {
+      const fileRec = cachedFiles.find(f => f.id === fileId);
+      if (!fileRec) return;
+
+      destroyActiveMedia();
+
+      const viewerBody = document.getElementById('viewerBody');
+      const extBtn = document.getElementById('viewerExternalBtn');
+      const dlBtn = document.getElementById('viewerDownloadBtn');
+      const { autoplayAttr, shouldMute } = getPlaybackAttributes();
+
+      document.getElementById('viewerTitle').textContent = fileRec.name;
+      extBtn.classList.add('hidden');
+
+      let mediaUrl = fileRec.externalUrl || '';
+      if (fileRec.blob) {
+        mediaUrl = URL.createObjectURL(fileRec.blob);
+        activeObjectUrls.push(mediaUrl);
+      }
+
+      dlBtn.href = mediaUrl;
+      dlBtn.setAttribute('download', fileRec.name);
+      dlBtn.classList.remove('hidden');
+      dlBtn.classList.add('inline-flex');
+
+      if (fileRec.fileType === 'image') {
+        viewerBody.innerHTML = `<img src="${mediaUrl}" alt="${escapeHtml(fileRec.name)}" class="max-w-full max-h-[74vh] object-contain shadow-2xl" style="border-radius: var(--player-radius);" />`;
+      } else if (fileRec.fileType === 'video') {
+        viewerBody.innerHTML = `<video id="storedVideoEl" src="${mediaUrl}" controls ${autoplayAttr} playsinline class="viewer-media-frame bg-black"></video>`;
+        document.getElementById('storedVideoEl').muted = shouldMute;
+      } else if (fileRec.fileType === 'audio') {
+        viewerBody.innerHTML = `
+          <div class="w-full max-w-md p-6 glass-panel rounded-2xl text-center space-y-4">
+            <div class="w-16 h-16 rounded-full btn-primary flex items-center justify-center mx-auto animate-pulse">
+              <i data-lucide="volume-2" class="w-8 h-8"></i>
+            </div>
+            <h4 class="font-bold text-base">${escapeHtml(fileRec.name)}</h4>
+            <audio id="storedAudioEl" src="${mediaUrl}" controls ${autoplayAttr} class="w-full"></audio>
+          </div>
+        `;
+        document.getElementById('storedAudioEl').muted = shouldMute;
+      } else if (fileRec.fileType === 'pdf') {
+        viewerBody.innerHTML = `<iframe src="${mediaUrl}" class="w-full h-[72vh] rounded-xl bg-white" frameborder="0" allow="microphone; camera; display-capture; autoplay; fullscreen" allowfullscreen></iframe>`;
+      } else {
+        viewerBody.innerHTML = `
+          <div class="text-center space-y-4 p-6">
+            <i data-lucide="file-check" class="w-14 h-14 accent-text mx-auto"></i>
+            <h4 class="font-bold text-lg">${escapeHtml(fileRec.name)}</h4>
+            <p class="text-xs" style="color: var(--text-muted);">هذا النوع من الملفات جاهز للتحميل المباشر إلى جهازك.</p>
+            <a href="${mediaUrl}" download="${escapeHtml(fileRec.name)}" class="btn-primary px-5 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>تحميل الملف الآن</span>
+            </a>
+          </div>
+        `;
+      }
+
+      showViewerModal();
+      syncViewerMuteButton();
+    }
+
+    function showViewerModal() {
+      const modal = document.getElementById('viewerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeViewerModal() {
+      destroyActiveMedia();
+      document.getElementById('viewerMuteToggleBtn').classList.add('hidden');
+      const modal = document.getElementById('viewerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.getElementById('viewerBody').innerHTML = '';
+    }
+
+    function destroyActiveMedia() {
+      if (currentHls) {
+        currentHls.destroy();
+        currentHls = null;
+      }
+      activeObjectUrls.forEach(u => URL.revokeObjectURL(u));
+      activeObjectUrls = [];
+    }
+
+    function handleAdminButtonClick() {
+      if (isAdminUnlocked) openAdminModal();
+      else openPasscodeModal();
+    }
+
+    function openAdminWithTab(tabName) {
+      activeAdminTab = tabName;
+      if (isAdminUnlocked) openAdminModal();
+      else openPasscodeModal();
+    }
+
+    function openPasscodeModal() {
+      const modal = document.getElementById('passcodeModal');
+      document.getElementById('passcodeInput').value = '';
+      document.getElementById('passcodeError').classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('passcodeInput').focus(), 80);
+    }
+
+    function closePasscodeModal() {
+      const modal = document.getElementById('passcodeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function verifyPasscode(e) {
+      e.preventDefault();
+      const entered = document.getElementById('passcodeInput').value.trim();
+      if (entered === appState.passcode) {
+        isAdminUnlocked = true;
+        updateAdminButtonState();
+        closePasscodeModal();
+        openAdminModal();
+        showToast('تم فتح لوحة التحكم بنجاح');
+      } else {
+        document.getElementById('passcodeError').classList.remove('hidden');
+      }
+    }
+
+    function lockAdminPanel() {
+      isAdminUnlocked = false;
+      updateAdminButtonState();
+      closeAdminModal();
+      showToast('تم قفل لوحة التحكم');
+    }
+
+    function updateAdminButtonState() {
+      const icon = document.getElementById('adminBtnIcon');
+      const label = document.getElementById('adminBtnLabel');
+      if (isAdminUnlocked) {
+        icon.setAttribute('data-lucide', 'unlock');
+        label.textContent = 'لوحة التحكم (مفتوحة)';
+      } else {
+        icon.setAttribute('data-lucide', 'lock');
+        label.textContent = 'لوحة التحكم';
+      }
+      lucide.createIcons();
+    }
+
+    function openAdminModal() {
+      populateAdminFormFields();
+      renderAdminLists();
+      switchAdminTab(activeAdminTab);
+      const modal = document.getElementById('adminModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveAndCloseAdminPanel() {
+      saveState();
+      refreshAndRenderAll();
+      closeAdminModal();
+      showToast('تم حفظ التعديلات والخروج من لوحة التحكم');
+    }
+
+    function switchAdminTab(tabName) {
+      activeAdminTab = tabName;
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        if (btn.dataset.adminTab === tabName) {
+          btn.className = 'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 btn-primary';
+        } else {
+          btn.className = 'admin-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap flex items-center gap-1.5 bg-white/5 hover:bg-white/10';
+        }
+      });
+    }
+
+    function populateAdminFormFields() {
+      const catOptions = appState.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      document.getElementById('linkCategorySelect').innerHTML = catOptions;
+      document.getElementById('uploadFileCategorySelect').innerHTML = catOptions;
+      document.getElementById('extFileCategory').innerHTML = catOptions;
+      document.getElementById('newBranchCategorySelect').innerHTML = catOptions;
+      updateBranchSelects();
+
+      document.getElementById('tickerEnabledCheckbox').checked = appState.ticker.enabled;
+      document.getElementById('tickerTextInput').value = appState.ticker.text;
+      document.getElementById('tickerSpeedSelect').value = appState.ticker.speed;
+      document.getElementById('tickerBgColorInput').value = appState.ticker.bg;
+      document.getElementById('tickerTextColorInput').value = appState.ticker.color;
+
+      document.getElementById('liveEnabledCheckbox').checked = appState.live?.enabled !== false;
+      document.getElementById('liveStreamUrlInput').value = appState.live?.url || '';
+      document.getElementById('liveStreamTypeSelect').value = appState.live?.type || 'auto';
+      document.getElementById('liveStreamTitleInput').value = appState.live?.title || 'البث المباشر';
+      document.getElementById('liveStreamMutedCheckbox').checked = appState.live?.muted !== false;
+      document.getElementById('waitingScreenEnabledCheckbox').checked = appState.live?.waitingScreenEnabled !== false;
+      document.getElementById('waitingScreenImageInput').value = appState.live?.waitingScreenImage || 'almoghani-live-waiting.png';
+
+      document.getElementById('headerQuickAddCheckbox').checked = appState.branding.showQuickAdd !== false;
+      document.getElementById('heroVisibleCheckbox').checked = appState.hero.visible;
+      document.getElementById('heroTitleInput').value = appState.hero.title;
+      document.getElementById('heroDescInput').value = appState.hero.desc;
+
+      document.getElementById('brandTitleInput').value = appState.branding.title;
+      document.getElementById('brandSubtitleInput').value = appState.branding.subtitle;
+      document.getElementById('brandLogoUrlInput').value = appState.branding.logoUrl;
+      document.getElementById('brandLogoShapeSelect').value = appState.branding.logoShape;
+      document.getElementById('brandLogoSizeInput').value = appState.branding.logoSize;
+
+      document.getElementById('colorBgMain').value = appState.theme.bgMain;
+      document.getElementById('colorPrimary').value = appState.theme.primary;
+      document.getElementById('colorTextMain').value = appState.theme.textMain;
+      document.getElementById('colorTextMuted').value = appState.theme.textMuted;
+
+      document.getElementById('fontFamilySelect').value = appState.theme.fontFamily;
+      document.getElementById('fontScaleSelect').value = String(appState.theme.fontScale);
+      document.getElementById('playerRadiusInput').value = appState.theme.playerRadius;
+      document.getElementById('playerAspectSelect').value = appState.theme.playerAspect || '16 / 9';
+      document.getElementById('playerMaxHeightInput').value = appState.theme.playerMaxHeight || 72;
+      document.getElementById('playbackModeSelect').value = appState.theme.playbackMode || 'autoplay';
+      document.getElementById('autoLockSelect').value = String(appState.security?.autoLockMinutes || 0);
+    }
+
+    function renderAdminLists() {
+      document.getElementById('adminLinksCount').textContent = appState.links.length;
+      document.getElementById('adminLinksList').innerHTML = appState.links.map((l, idx) => `
+        <div draggable="true" ondragstart="dragLinkStart('${l.id}')" ondragover="event.preventDefault()" ondrop="dropLinkOn('${l.id}')" class="glass-panel rounded-xl p-3 flex items-center justify-between gap-2 ${l.visible === false ? 'opacity-50' : ''}">
+          <div class="min-w-0 flex items-center gap-2.5">
+            <span class="cursor-grab opacity-60" title="اسحب لإعادة الترتيب"><i data-lucide="grip-vertical" class="w-4 h-4"></i></span>
+            <span class="text-lg">${escapeHtml(l.icon || '🔗')}</span>
+            <div class="min-w-0">
+              <p class="font-bold text-sm truncate">${escapeHtml(l.title)} ${l.pinned ? '<span class="accent-text">★</span>' : ''}</p>
+              <p class="text-[11px] truncate opacity-60" dir="ltr">${escapeHtml(l.url)}</p>
+              <p class="text-[10px] opacity-60">${l.playable !== false ? 'تشغيل هنا (نافذة مدمجة)' : 'تبويب خارجي'} • ${l.visible === false ? 'مخفي' : 'ظاهر'}</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0 justify-end">
+            <button onclick="toggleLinkVisibility('${l.id}')" title="إظهار/إخفاء" class="px-2 py-1.5 rounded-lg text-xs bg-white/5">${l.visible === false ? 'إظهار' : 'إخفاء'}</button>
+            <button onclick="toggleLinkPin('${l.id}')" title="تثبيت" class="px-2 py-1.5 rounded-lg text-xs ${l.pinned ? 'bg-amber-500/25 text-amber-300' : 'bg-white/5'}">${l.pinned ? 'مثبت' : 'تثبيت'}</button>
+            <button onclick="moveLinkItem(${idx}, -1)" title="أعلى" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15"><i data-lucide="chevron-up" class="w-3.5 h-3.5"></i></button>
+            <button onclick="moveLinkItem(${idx}, 1)" title="أسفل" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/15"><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></button>
+            <button onclick="editLinkItem('${l.id}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-amber-500/20 text-amber-300">تعديل</button>
+            <button onclick="deleteLinkItem('${l.id}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/20 text-rose-300">حذف</button>
+          </div>
+        </div>
+      `).join('') || `<p class="text-xs opacity-60">لا توجد روابط مضافة بعد.</p>`;
+
+      document.getElementById('adminFilesCount').textContent = cachedFiles.length;
+      const totalBytes = cachedFiles.reduce((acc, f) => acc + (f.size || 0), 0);
+      document.getElementById('storageUsageText').textContent = `المساحة المستخدمة: ${formatBytes(totalBytes)}`;
+      if (navigator.storage && navigator.storage.estimate) {
+        navigator.storage.estimate().then(info => {
+          const quota = info.quota ? ` / الحصة: ${formatBytes(info.quota)}` : '';
+          document.getElementById('storageUsageText').textContent = `المساحة المستخدمة: ${formatBytes(info.usage || totalBytes)}${quota}`;
+        }).catch(() => {});
+      }
+
+      document.getElementById('adminFilesList').innerHTML = cachedFiles.map(f => `
+        <div class="glass-panel rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-bold text-sm truncate">${escapeHtml(f.name)}</p>
+            <p class="text-[11px] opacity-60">${escapeHtml(f.category || 'ملفات')} • ${f.size ? formatBytes(f.size) : 'رابط خارجي'}</p>
+            ${f.notes ? `<p class="text-[11px] mt-1 accent-text truncate">${escapeHtml(f.notes)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openStoredFileViewer('${f.id}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-emerald-500/20 text-emerald-300">تشغيل هنا</button>
+            <button onclick="editFileRecord('${f.id}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-amber-500/20 text-amber-300">تعديل</button>
+            <button onclick="removeFileRecord('${f.id}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/20 text-rose-300">حذف</button>
+          </div>
+        </div>
+      `).join('') || `<p class="text-xs opacity-60">لا توجد ملفات أو تصاميم مرفوعة بعد.</p>`;
+
+      document.getElementById('adminCategoriesList').innerHTML = appState.categories.map(cat => {
+        const meta = getCategoryMeta(cat);
+        const iconMarkup = String(meta.icon || '').startsWith('data:image') ? `<img src="${meta.icon}" class="w-5 h-5 rounded object-cover" alt="" />` : `<span>${escapeHtml(meta.icon || '📁')}</span>`;
+        return `<span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs bg-white/5 border border-white/10" style="border-color:${escapeHtml(meta.color)}66">
+          ${iconMarkup}<span>${escapeHtml(cat)}</span>
+          <label class="accent-text font-bold cursor-pointer" title="رفع أيقونة">رفع<input type="file" accept="image/*" onchange="handleCategoryIconUpload('${escapeHtml(cat)}', event)" class="hidden" /></label>
+          <button onclick="editCategory('${escapeHtml(cat)}')" class="accent-text font-bold">تعديل</button>
+          <button onclick="deleteCategory('${escapeHtml(cat)}')" class="text-rose-400 hover:text-rose-300 font-bold">×</button>
+        </span>`;
+      }).join('');
+
+      document.getElementById('adminBranchesList').innerHTML = (appState.branches || []).map(branch => `
+        <div class="glass-panel rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex items-center gap-2">
+            <span class="text-lg">${escapeHtml(branch.icon || '📂')}</span>
+            <div><p class="font-bold text-sm truncate">${escapeHtml(branch.name)}</p><p class="text-[11px] opacity-60">قسم: ${escapeHtml(branch.category)}</p></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="editCategoryBranch('${escapeHtml(branch.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-amber-500/20 text-amber-300">تعديل</button>
+            <button onclick="deleteCategoryBranch('${escapeHtml(branch.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/20 text-rose-300">حذف</button>
+          </div>
+        </div>
+      `).join('') || `<p class="text-xs opacity-60">لا توجد فروع مضافة بعد.</p>`;
+
+      document.getElementById('adminBannersList').innerHTML = appState.banners.map(b => `
+        <div class="glass-panel rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="font-bold text-sm truncate">${escapeHtml(b.title)}</p>
+            <p class="text-[11px] opacity-60">${b.position === 'top' ? 'أعلى الصفحة' : 'أسفل الصفحة'}</p>
+          </div>
+          <button onclick="deleteBanner('${b.id}')" class="px-2.5 py-1.5 rounded-lg text-xs bg-rose-500/20 text-rose-300">حذف</button>
+        </div>
+      `).join('') || `<p class="text-xs opacity-60">لا توجد بنرات مضافة.</p>`;
+
+      lucide.createIcons();
+    }
+
+    function updateBranchSelects(preferredSelectId = '', preferredBranchId = '') {
+      const pairs = [
+        ['linkCategorySelect', 'linkBranchSelect'],
+        ['uploadFileCategorySelect', 'uploadFileBranchSelect'],
+        ['extFileCategory', 'extFileBranch']
+      ];
+      pairs.forEach(([categoryId, branchId]) => {
+        const categoryEl = document.getElementById(categoryId);
+        const branchEl = document.getElementById(branchId);
+        if (!categoryEl || !branchEl) return;
+        const selected = branchId === preferredSelectId ? preferredBranchId : branchEl.value;
+        const branches = getBranchesForCategory(categoryEl.value);
+        branchEl.innerHTML = `<option value="">بدون فرع</option>` + branches.map(branch => `<option value="${escapeHtml(branch.id)}">${escapeHtml(branch.icon || '📂')} ${escapeHtml(branch.name)}</option>`).join('');
+        branchEl.value = branches.some(branch => branch.id === selected) ? selected : '';
+      });
+    }
+
+    function saveLinkItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editLinkId').value;
+      const itemData = {
+        id: editId || 'lnk-' + Date.now(),
+        title: document.getElementById('linkTitleInput').value.trim(),
+        url: document.getElementById('linkUrlInput').value.trim(),
+        category: document.getElementById('linkCategorySelect').value,
+        branchId: document.getElementById('linkBranchSelect').value,
+        icon: document.getElementById('linkIconInput').value.trim() || '🔗',
+        desc: document.getElementById('linkDescInput').value.trim(),
+        playable: document.getElementById('linkPlayableCheckbox').checked,
+        openMode: document.getElementById('linkOpenModeSelect').value,
+        visible: document.getElementById('linkVisibleCheckbox').checked,
+        pinned: document.getElementById('linkPinnedCheckbox').checked,
+        _order: editId ? (appState.links.find(l => l.id === editId)?._order || Date.now()) : Date.now()
+      };
+
+      if (editId) {
+        const idx = appState.links.findIndex(l => l.id === editId);
+        if (idx !== -1) appState.links[idx] = itemData;
+        showToast('تم تحديث الرابط بنجاح');
+      } else {
+        appState.links.unshift(itemData);
+        showToast('تمت إضافة الرابط بنجاح');
+      }
+
+      saveState();
+      resetLinkForm();
+      refreshAndRenderAll();
+    }
+
+    function editLinkItem(id) {
+      const l = appState.links.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('editLinkId').value = l.id;
+      document.getElementById('linkTitleInput').value = l.title;
+      document.getElementById('linkUrlInput').value = l.url;
+      document.getElementById('linkCategorySelect').value = l.category;
+      updateBranchSelects('linkBranchSelect', l.branchId || '');
+      document.getElementById('linkIconInput').value = l.icon || '🔗';
+      document.getElementById('linkDescInput').value = l.desc || '';
+      document.getElementById('linkPlayableCheckbox').checked = l.playable !== false;
+      document.getElementById('linkOpenModeSelect').value = l.openMode || 'player';
+      document.getElementById('linkVisibleCheckbox').checked = l.visible !== false;
+      document.getElementById('linkPinnedCheckbox').checked = !!l.pinned;
+      document.getElementById('linkFormHeading').querySelector('span').textContent = 'تعديل الرابط الحالي';
+      document.getElementById('cancelEditLinkBtn').classList.remove('hidden');
+    }
+
+    function resetLinkForm() {
+      document.getElementById('editLinkId').value = '';
+      document.getElementById('linkTitleInput').value = '';
+      document.getElementById('linkUrlInput').value = '';
+      document.getElementById('linkBranchSelect').value = '';
+      document.getElementById('linkIconInput').value = '🌐';
+      document.getElementById('linkDescInput').value = '';
+      document.getElementById('linkPlayableCheckbox').checked = true;
+      document.getElementById('linkOpenModeSelect').value = 'player';
+      document.getElementById('linkVisibleCheckbox').checked = true;
+      document.getElementById('linkPinnedCheckbox').checked = false;
+      document.getElementById('linkFormHeading').querySelector('span').textContent = 'إضافة رابط جديد (يفتح بالضغط على العنوان أو تشغيل هنا)';
+      document.getElementById('cancelEditLinkBtn').classList.add('hidden');
+    }
+
+    function deleteLinkItem(id) {
+      appState.links = appState.links.filter(l => l.id !== id);
+      saveState();
+      refreshAndRenderAll();
+      showToast('تم حذف الرابط');
+    }
+
+    function moveLinkItem(index, dir) {
+      const target = index + dir;
+      if (target < 0 || target >= appState.links.length) return;
+      const temp = appState.links[index];
+      appState.links[index] = appState.links[target];
+      appState.links[target] = temp;
+      appState.links.forEach((link, order) => link._order = order);
+      saveState();
+      refreshAndRenderAll();
+    }
+
+    let draggedLinkId = null;
+    function dragLinkStart(id) { draggedLinkId = id; }
+    function dropLinkOn(targetId) {
+      if (!draggedLinkId || draggedLinkId === targetId) return;
+      const from = appState.links.findIndex(l => l.id === draggedLinkId);
+      const to = appState.links.findIndex(l => l.id === targetId);
+      if (from < 0 || to < 0) return;
+      const [moved] = appState.links.splice(from, 1);
+      appState.links.splice(to, 0, moved);
+      appState.links.forEach((link, order) => link._order = order);
+      draggedLinkId = null;
+      saveState();
+      refreshAndRenderAll();
+      showToast('تم حفظ ترتيب الروابط بالسحب والإفلات');
+    }
+    function toggleLinkVisibility(id) {
+      const link = appState.links.find(l => l.id === id);
+      if (!link) return;
+      link.visible = link.visible === false;
+      saveState(); refreshAndRenderAll();
+    }
+    function toggleLinkPin(id) {
+      const link = appState.links.find(l => l.id === id);
+      if (!link) return;
+      link.pinned = !link.pinned;
+      saveState(); refreshAndRenderAll();
+    }
+
+    function detectFileCategoryType(mime, fileName) {
+      const lower = (fileName || '').toLowerCase();
+      if ((mime && mime.startsWith('image/')) || /\.(png|jpg|jpeg|gif|webp|svg)$/.test(lower)) return 'image';
+      if ((mime && mime.startsWith('video/')) || /\.(mp4|webm|mov|mkv)$/.test(lower)) return 'video';
+      if ((mime && mime.startsWith('audio/')) || /\.(mp3|wav|m4a|ogg)$/.test(lower)) return 'audio';
+      if ((mime === 'application/pdf') || /\.(pdf|txt|html)$/.test(lower)) return 'pdf';
+      return 'other';
+    }
+
+    async function handleDeviceFilesUpload(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const selectedCat = document.getElementById('uploadFileCategorySelect').value;
+      const selectedBranch = document.getElementById('uploadFileBranchSelect').value;
+
+      let savedCount = 0;
+      for (const file of files) {
+        const fType = detectFileCategoryType(file.type, file.name);
+        try {
+          await saveStoredFile({
+            id: 'file-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: file.name,
+            size: file.size,
+            mime: file.type,
+            fileType: fType,
+            category: selectedCat,
+            branchId: selectedBranch,
+            notes: '',
+            blob: file,
+            createdAt: Date.now()
+          });
+          savedCount++;
+        } catch (err) {
+          showToast(`تعذر حفظ الملف ${file.name}`, 'error');
+        }
+      }
+
+      e.target.value = '';
+      await refreshAndRenderAll();
+      if (savedCount > 0) showToast(`تم حفظ ${savedCount} ملف بنجاح`);
+    }
+
+    async function addExternalFileUrl(e) {
+      e.preventDefault();
+      const name = document.getElementById('extFileName').value.trim();
+      const url = normalizeUrl(document.getElementById('extFileUrl').value);
+      const fileType = document.getElementById('extFileType').value;
+      const category = document.getElementById('extFileCategory').value;
+      const branchId = document.getElementById('extFileBranch').value;
+
+      await saveStoredFile({
+        id: 'file-' + Date.now(),
+        name,
+        externalUrl: url,
+        fileType,
+        category,
+        branchId,
+        notes: '',
+        size: 0,
+        createdAt: Date.now()
+      });
+
+      document.getElementById('extFileName').value = '';
+      document.getElementById('extFileUrl').value = '';
+      await refreshAndRenderAll();
+      showToast('تمت إضافة الملف بنجاح');
+    }
+
+    async function editFileRecord(id) {
+      const file = cachedFiles.find(f => f.id === id);
+      if (!file) return;
+      const name = prompt('اسم الملف المعروض:', file.name);
+      if (name === null) return;
+      const notes = prompt('ملاحظات الملف:', file.notes || '');
+      if (notes === null) return;
+      const category = prompt(`التصنيف (${appState.categories.join('، ')}):`, file.category || appState.categories[0]);
+      if (category === null) return;
+      file.name = name.trim() || file.name;
+      file.notes = notes.trim();
+      if (appState.categories.includes(category.trim())) file.category = category.trim();
+      await saveStoredFile(file);
+      await refreshAndRenderAll();
+      showToast('تم تحديث بيانات الملف');
+    }
+
+    async function cleanupTemporaryFiles() {
+      activeObjectUrls.forEach(url => URL.revokeObjectURL(url));
+      activeObjectUrls = [];
+      const orphaned = cachedFiles.filter(file => !file.blob && !file.externalUrl);
+      for (const file of orphaned) await deleteStoredFile(file.id);
+      await refreshAndRenderAll();
+      showToast(orphaned.length ? `تم تنظيف ${orphaned.length} سجل غير صالح` : 'لا توجد ملفات مؤقتة تحتاج للتنظيف');
+    }
+
+    async function removeFileRecord(id) {
+      await deleteStoredFile(id);
+      await refreshAndRenderAll();
+      showToast('تم حذف الملف');
+    }
+
+    function saveTickerSettings() {
+      appState.ticker.enabled = document.getElementById('tickerEnabledCheckbox').checked;
+      appState.ticker.text = document.getElementById('tickerTextInput').value;
+      appState.ticker.speed = document.getElementById('tickerSpeedSelect').value;
+      appState.ticker.bg = document.getElementById('tickerBgColorInput').value;
+      appState.ticker.color = document.getElementById('tickerTextColorInput').value;
+      saveState();
+      applyAllVisualSettings();
+    }
+
+    function saveLayoutControls() {
+      appState.branding.showQuickAdd = document.getElementById('headerQuickAddCheckbox').checked;
+      saveState();
+      applyAllVisualSettings();
+    }
+
+    function saveLiveSettings() {
+      appState.live = appState.live || {};
+      appState.live.enabled = document.getElementById('liveEnabledCheckbox').checked;
+      appState.live.url = document.getElementById('liveStreamUrlInput').value.trim();
+      appState.live.type = document.getElementById('liveStreamTypeSelect').value;
+      appState.live.title = document.getElementById('liveStreamTitleInput').value.trim() || 'البث المباشر';
+      appState.live.muted = document.getElementById('liveStreamMutedCheckbox').checked;
+      appState.live.waitingScreenEnabled = document.getElementById('waitingScreenEnabledCheckbox').checked;
+      appState.live.waitingScreenImage = document.getElementById('waitingScreenImageInput').value.trim() || 'almoghani-live-waiting.png';
+      saveState();
+      renderLivePlayer();
+    }
+
+    function handleWaitingImageUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('waitingScreenImageInput').value = reader.result;
+        appState.live.waitingScreenImage = reader.result;
+        appState.live.waitingScreenEnabled = true;
+        document.getElementById('waitingScreenEnabledCheckbox').checked = true;
+        saveState();
+        renderLivePlayer();
+        showToast('تم تحديث صورة شاشة الانتظار');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function updatePwaManifest() {
+      const manifestLink = document.querySelector('link[rel="manifest"]');
+      if (!manifestLink) return;
+      const payload = { name: appState.branding.title || 'ALMOGHANI', short_name: appState.branding.title || 'ALMOGHANI', description: appState.branding.subtitle || '', start_url: '/', display: 'standalone', dir: 'rtl', lang: 'ar', background_color: appState.theme.bgMain, theme_color: appState.theme.primary, icons: appState.branding.logoUrl ? [{ src: appState.branding.logoUrl, sizes: '512x512', type: appState.branding.logoUrl.startsWith('data:image/svg') ? 'image/svg+xml' : 'image/png', purpose: 'any maskable' }] : [{ src: 'brand-logo.svg', sizes: 'any', type: 'image/svg+xml' }] };
+      if (window._pwaManifestUrl) URL.revokeObjectURL(window._pwaManifestUrl);
+      window._pwaManifestUrl = URL.createObjectURL(new Blob([JSON.stringify(payload)], {type: 'application/manifest+json'}));
+      manifestLink.href = window._pwaManifestUrl;
+    }
+
+    function saveHeroSettings() {
+      appState.hero.visible = document.getElementById('heroVisibleCheckbox').checked;
+      appState.hero.title = document.getElementById('heroTitleInput').value;
+      appState.hero.desc = document.getElementById('heroDescInput').value;
+      saveState();
+      applyAllVisualSettings();
+    }
+
+    let pendingNewCategoryIcon = '';
+    function handleNewCategoryIconUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { pendingNewCategoryIcon = reader.result; document.getElementById('newCategoryIconInput').value = '🖼️'; showToast('تم تجهيز أيقونة القسم الجديد'); };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCategoryIconUpload(category, e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { appState.categoryMeta[category] = { ...getCategoryMeta(category), icon: reader.result }; saveState(); refreshAndRenderAll(); showToast('تم تحديث أيقونة القسم'); };
+      reader.readAsDataURL(file);
+    }
+
+    function addCustomCategory(e) {
+      e.preventDefault();
+      const name = document.getElementById('newCategoryInput').value.trim();
+      const icon = document.getElementById('newCategoryIconInput').value.trim() || '📁';
+      const color = document.getElementById('newCategoryColorInput').value || '#D4AF37';
+      if (!name || appState.categories.includes(name)) return;
+      appState.categories.push(name);
+      appState.categoryMeta[name] = { icon: pendingNewCategoryIcon || icon, color };
+      pendingNewCategoryIcon = '';
+      document.getElementById('newCategoryInput').value = '';
+      document.getElementById('newCategoryIconInput').value = '📁';
+      saveState();
+      populateAdminFormFields();
+      refreshAndRenderAll();
+      showToast('تمت إضافة القسم');
+    }
+
+    function getCategoryMeta(name) {
+      if (name === 'الكل') return { icon: '🗂️', color: appState.theme.primary };
+      return appState.categoryMeta?.[name] || { icon: '📁', color: appState.theme.primary };
+    }
+
+    function editCategory(name) {
+      const nextName = prompt('اسم التصنيف:', name);
+      if (nextName === null || !nextName.trim()) return;
+      const cleanName = nextName.trim();
+      if (cleanName !== name && appState.categories.includes(cleanName)) return showToast('هذا التصنيف موجود مسبقًا', 'error');
+      const meta = getCategoryMeta(name);
+      const icon = prompt('أيقونة التصنيف:', meta.icon || '📁');
+      if (icon === null) return;
+      const color = prompt('لون التصنيف بصيغة HEX:', meta.color || appState.theme.primary);
+      if (color === null) return;
+      appState.categories = appState.categories.map(c => c === name ? cleanName : c);
+      appState.categoryMeta[cleanName] = { icon: icon.trim() || '📁', color: /^#[0-9a-f]{6}$/i.test(color.trim()) ? color.trim() : appState.theme.primary };
+      if (cleanName !== name) {
+        delete appState.categoryMeta[name];
+        appState.links.forEach(item => { if (item.category === name) item.category = cleanName; });
+        (appState.branches || []).forEach(branch => { if (branch.category === name) branch.category = cleanName; });
+      }
+      saveState(); populateAdminFormFields(); refreshAndRenderAll(); showToast('تم تعديل التصنيف');
+    }
+
+    function deleteCategory(name) {
+      if (appState.categories.length <= 1) return showToast('يجب إبقاء تصنيف واحد على الأقل', 'error');
+      const fallback = appState.categories.find(c => c !== name) || 'الروابط';
+      appState.categories = appState.categories.filter(c => c !== name);
+      delete appState.categoryMeta[name];
+      appState.links.forEach(item => { if (item.category === name) { item.category = fallback; item.branchId = ''; } });
+      appState.branches = (appState.branches || []).filter(branch => branch.category !== name);
+      if (activeCategory === name) activeCategory = 'الكل';
+      saveState();
+      populateAdminFormFields();
+      refreshAndRenderAll();
+      showToast('تم حذف القسم');
+    }
+
+    function addCategoryBranch(e) {
+      e.preventDefault();
+      const category = document.getElementById('newBranchCategorySelect').value;
+      const name = document.getElementById('newBranchNameInput').value.trim();
+      const icon = document.getElementById('newBranchIconInput').value.trim() || '📂';
+      const color = document.getElementById('newBranchColorInput').value || appState.theme.primary;
+      if (!category || !name) return;
+      if ((appState.branches || []).some(branch => branch.category === category && branch.name === name)) return showToast('هذا الفرع موجود داخل القسم مسبقًا', 'error');
+      appState.branches = appState.branches || [];
+      appState.branches.push({ id: 'branch-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), category, name, icon, color });
+      document.getElementById('newBranchNameInput').value = '';
+      saveState();
+      populateAdminFormFields();
+      refreshAndRenderAll();
+      showToast('تمت إضافة الفرع للقسم');
+    }
+
+    function editCategoryBranch(id) {
+      const branch = getBranchById(id);
+      if (!branch) return;
+      const name = prompt('اسم الفرع:', branch.name);
+      if (name === null || !name.trim()) return;
+      const category = prompt(`القسم (${appState.categories.join('، ')}):`, branch.category);
+      if (category === null || !appState.categories.includes(category.trim())) return showToast('القسم غير موجود', 'error');
+      const icon = prompt('أيقونة الفرع:', branch.icon || '📂');
+      if (icon === null) return;
+      branch.name = name.trim();
+      branch.category = category.trim();
+      branch.icon = icon.trim() || '📂';
+      saveState();
+      populateAdminFormFields();
+      refreshAndRenderAll();
+      showToast('تم تعديل الفرع');
+    }
+
+    function deleteCategoryBranch(id) {
+      const branch = getBranchById(id);
+      if (!branch) return;
+      openConfirmDialog('حذف الفرع', `حذف الفرع «${branch.name}»؟ ستبقى العناصر داخل القسم بدون فرع.`, () => {
+        appState.branches = (appState.branches || []).filter(item => item.id !== id);
+        appState.links.forEach(item => { if (item.branchId === id) item.branchId = ''; });
+        saveState();
+        populateAdminFormFields();
+        refreshAndRenderAll();
+        showToast('تم حذف الفرع');
+      });
+    }
+
+    function addCustomBanner(e) {
+      e.preventDefault();
+      appState.banners.push({
+        id: 'bnr-' + Date.now(),
+        title: document.getElementById('bannerTitleInput').value.trim(),
+        link: document.getElementById('bannerLinkInput').value.trim(),
+        image: document.getElementById('bannerImgInput').value.trim(),
+        position: document.getElementById('bannerPosSelect').value
+      });
+      document.getElementById('bannerTitleInput').value = '';
+      document.getElementById('bannerLinkInput').value = '';
+      document.getElementById('bannerImgInput').value = '';
+      saveState();
+      refreshAndRenderAll();
+      showToast('تمت إضافة البنر');
+    }
+
+    function deleteBanner(id) {
+      appState.banners = appState.banners.filter(b => b.id !== id);
+      saveState();
+      refreshAndRenderAll();
+      showToast('تم حذف البنر');
+    }
+
+    function saveBrandingSettings() {
+      appState.branding.title = document.getElementById('brandTitleInput').value || 'ALMOGHANI';
+      appState.branding.subtitle = document.getElementById('brandSubtitleInput').value;
+      appState.branding.logoUrl = document.getElementById('brandLogoUrlInput').value;
+      appState.branding.logoShape = document.getElementById('brandLogoShapeSelect').value;
+      appState.branding.logoSize = Number(document.getElementById('brandLogoSizeInput').value) || 46;
+      saveState();
+      applyAllVisualSettings();
+    }
+
+    function handleLogoFileUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        appState.branding.logoUrl = reader.result;
+        document.getElementById('brandLogoUrlInput').value = reader.result;
+        saveState();
+        applyAllVisualSettings();
+        showToast('تم تحديث شعار الموقع والتطبيق');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function applyThemePreset(preset) {
+      const presets = {
+        gold: {
+          bgMain: '#07080B',
+          cardBg: 'rgba(18, 21, 30, 0.72)',
+          primary: '#D4AF37',
+          textMain: '#F8FAFC',
+          textMuted: '#94A3B8'
+        },
+        crimson: {
+          bgMain: '#0A0608',
+          cardBg: 'rgba(28, 12, 18, 0.75)',
+          primary: '#E11D48',
+          textMain: '#FFF1F2',
+          textMuted: '#FDA4AF'
+        },
+        emerald: {
+          bgMain: '#050B0A',
+          cardBg: 'rgba(10, 26, 22, 0.75)',
+          primary: '#10B981',
+          textMain: '#ECFDF5',
+          textMuted: '#6EE7B7'
+        },
+        light: {
+          bgMain: '#F1F5F9',
+          cardBg: 'rgba(255, 255, 255, 0.85)',
+          primary: '#B45309',
+          textMain: '#0F172A',
+          textMuted: '#475569'
+        },
+        ocean: {
+          bgMain: '#06121A', cardBg: 'rgba(10, 34, 48, 0.78)', primary: '#22D3EE', textMain: '#ECFEFF', textMuted: '#A5F3FC'
+        },
+        purple: {
+          bgMain: '#10091C', cardBg: 'rgba(38, 18, 58, 0.78)', primary: '#A78BFA', textMain: '#FAF5FF', textMuted: '#DDD6FE'
+        },
+        sand: {
+          bgMain: '#1C120B', cardBg: 'rgba(61, 38, 21, 0.78)', primary: '#F59E0B', textMain: '#FFF7ED', textMuted: '#FED7AA'
+        }
+      };
+
+      const selected = presets[preset];
+      if (!selected) return;
+      appState.theme = { ...appState.theme, ...selected };
+      saveState();
+      populateAdminFormFields();
+      applyAllVisualSettings();
+      showToast('تم تطبيق قالب الألوان');
+    }
+
+    function saveCustomColors() {
+      appState.theme.bgMain = document.getElementById('colorBgMain').value;
+      appState.theme.primary = document.getElementById('colorPrimary').value;
+      appState.theme.textMain = document.getElementById('colorTextMain').value;
+      appState.theme.textMuted = document.getElementById('colorTextMuted').value;
+      saveState();
+      applyAllVisualSettings();
+    }
+
+    function saveTypographyAndScreen() {
+      appState.theme.fontFamily = document.getElementById('fontFamilySelect').value;
+      appState.theme.fontScale = Number(document.getElementById('fontScaleSelect').value) || 1;
+      appState.theme.playerRadius = Number(document.getElementById('playerRadiusInput').value) || 16;
+      appState.theme.playerAspect = document.getElementById('playerAspectSelect').value || '16 / 9';
+      appState.theme.playerMaxHeight = Number(document.getElementById('playerMaxHeightInput').value) || 72;
+      appState.theme.playbackMode = document.getElementById('playbackModeSelect').value || 'autoplay';
+      saveState();
+      applyAllVisualSettings();
+    }
+
+    function changeAdminPasscode(e) {
+      e.preventDefault();
+      const p1 = document.getElementById('newPasscodeInput').value.trim();
+      const p2 = document.getElementById('confirmPasscodeInput').value.trim();
+      if (p1.length < 4) {
+        showToast('كلمة المرور يجب أن تكون 4 أحرف/أرقام على الأقل', 'error');
+        return;
+      }
+      if (p1 !== p2) {
+        showToast('كلمتا المرور غير متطابقتين', 'error');
+        return;
+      }
+      appState.passcode = p1;
+      saveState();
+      document.getElementById('newPasscodeInput').value = '';
+      document.getElementById('confirmPasscodeInput').value = '';
+      showToast('تم تغيير كلمة المرور بنجاح');
+    }
+
+    async function blobToDataUrl(blob) {
+      if (!blob) return '';
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function dataUrlToBlob(dataUrl, mime) {
+      if (!dataUrl) return null;
+      const response = await fetch(dataUrl);
+      const blob = await response.blob();
+      return mime ? new Blob([blob], { type: mime }) : blob;
+    }
+
+    async function exportBackupJson() {
+      const storedFiles = await getAllStoredFiles();
+      const files = await Promise.all(storedFiles.map(async file => ({
+        ...file,
+        blob: file.blob ? await blobToDataUrl(file.blob) : '',
+        blobMime: file.blob?.type || file.mime || ''
+      })));
+      const dataStr = JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), appState, files }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `almoghani_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`تم تصدير البيانات والملفات (${files.length})`);
+    }
+
+    async function importBackupJson(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          const incomingState = imported.appState || imported;
+          if (!incomingState || typeof incomingState !== 'object' || !incomingState.theme) throw new Error('Invalid backup format');
+          const base = cloneDefaultState();
+          appState = {
+            ...base, ...incomingState,
+            branding: { ...base.branding, ...(incomingState.branding || {}) },
+            theme: { ...base.theme, ...(incomingState.theme || {}) },
+            hero: { ...base.hero, ...(incomingState.hero || {}) },
+            ticker: { ...base.ticker, ...(incomingState.ticker || {}) },
+            security: { ...base.security, ...(incomingState.security || {}) },
+            categoryMeta: { ...base.categoryMeta, ...(incomingState.categoryMeta || {}) }
+          };
+          saveState();
+          const incomingFiles = Array.isArray(imported.files) ? imported.files : [];
+          for (const record of incomingFiles) {
+            const restored = { ...record };
+            delete restored.blobMime;
+            if (record.blob) restored.blob = await dataUrlToBlob(record.blob, record.blobMime || record.mime);
+            await saveStoredFile(restored);
+          }
+          populateAdminFormFields();
+          await refreshAndRenderAll();
+          showToast(`تم استيراد النسخة والملفات (${incomingFiles.length})`);
+        } catch (err) {
+          showToast('ملف JSON غير صالح أو تعذر استعادة الملفات', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function saveAutoLockSettings() {
+      appState.security = appState.security || {};
+      appState.security.autoLockMinutes = Number(document.getElementById('autoLockSelect').value) || 0;
+      saveState();
+      resetAutoLockTimer();
+      showToast('تم حفظ إعداد القفل التلقائي');
+    }
+
+    function triggerFactoryReset() {
+      openConfirmDialog(
+        'استعادة الإعدادات الافتراضية',
+        'سيتم مسح جميع التعديلات والروابط والملفات وإعادة كلمة المرور إلى 1234. هل أنت متأكد؟',
+        async () => {
+          localStorage.removeItem(STORAGE_KEY);
+          await clearAllStoredFiles();
+          appState = cloneDefaultState();
+          saveState();
+          populateAdminFormFields();
+          await refreshAndRenderAll();
+          showToast('تمت استعادة الإعدادات الافتراضية');
+        }
+      );
+    }
+
+    function openConfirmDialog(title, msg, onConfirm) {
+      document.getElementById('confirmDialogTitle').textContent = title;
+      document.getElementById('confirmDialogMsg').textContent = msg;
+      const modal = document.getElementById('confirmDialogModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const yesBtn = document.getElementById('confirmDialogYesBtn');
+      yesBtn.onclick = async () => {
+        closeConfirmDialog();
+        await onConfirm();
+      };
+    }
+
+    function closeConfirmDialog() {
+      const modal = document.getElementById('confirmDialogModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const accent = type === 'error' ? 'border-rose-500/50 text-rose-200' : 'border-amber-400/50 text-white';
+      el.className = `glass-panel px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-2xl border ${accent} transition-all duration-300`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    let autoLockTimer = null;
+    function resetAutoLockTimer() {
+      clearTimeout(autoLockTimer);
+      if (!isAdminUnlocked || !appState.security?.autoLockMinutes) return;
+      autoLockTimer = setTimeout(() => {
+        if (isAdminUnlocked) lockAdminPanel(true);
+      }, appState.security.autoLockMinutes * 60 * 1000);
+    }
+    function registerActivity() { if (isAdminUnlocked) resetAutoLockTimer(); }
+    ['click', 'keydown', 'touchstart', 'mousemove'].forEach(eventName => document.addEventListener(eventName, registerActivity, { passive: true }));
+    const originalLockAdminPanel = lockAdminPanel;
+    lockAdminPanel = function(autoLocked = false) {
+      clearTimeout(autoLockTimer);
+      originalLockAdminPanel();
+      if (autoLocked) showToast('تم قفل لوحة التحكم تلقائيًا لعدم النشاط');
+    };
+    const originalVerifyPasscode = verifyPasscode;
+    verifyPasscode = function(event) {
+      originalVerifyPasscode(event);
+      if (isAdminUnlocked) resetAutoLockTimer();
+    };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await refreshAndRenderAll();
+      applyAllVisualSettings();
+      lucide.createIcons();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('service-worker.j
